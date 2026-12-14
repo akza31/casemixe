@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMRS Casemix Assistant - AI Pending Klaim BPJS</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS (xlsx) for Excel Processing -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+        <link rel="icon" href="logo.png" type="image/x-icon">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .tab-active { border-bottom: 2px solid #2563eb; color: #2563eb; font-weight: 600; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-blue-600 rounded-lg">
+                    <i data-lucide="bot" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">SIMRS Casemix Assistant</h1>
+                    <p class="text-xs text-slate-400">AI Analyzer & Recommendation Engine for Pending Claim BPJS</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                    <span class="w-2 h-2 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span> SIMRS Bridge Active
+                </span>
+                <div class="text-xs text-right hidden sm:block">
+                    <div class="font-medium text-slate-200" id="clock-time">14:00:00</div>
+                    <div class="text-slate-400" id="clock-date">2 Des 2026</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b border-slate-200 px-4 sm:px-8">
+        <div class="max-w-7xl mx-auto flex space-x-8">
+            <button id="tab-btn-pending" onclick="switchTab('pending')" class="py-4 px-1 text-sm font-medium flex items-center space-x-2 tab-active">
+                <i data-lucide="file-spreadsheets" class="w-4 h-4"></i>
+                <span>AI Analyzer Pending Klaim</span>
+                <span id="badge-pending-count" class="ml-2 bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded-full font-semibold">0</span>
+            </button>
+            <button id="tab-btn-kb" onclick="switchTab('kb')" class="py-4 px-1 text-sm font-medium flex items-center space-x-2 text-slate-500 hover:text-slate-700">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                <span>Knowledge Base Regulasi JKN</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- ==================== TAB 1: AI PENDING KLAIM BPJS ==================== -->
+        <div id="tab-content-pending" class="space-y-6">
+            
+            <!-- Upload Banner & Action Bar -->
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="space-y-1 text-center md:text-left">
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2 justify-center md:justify-start">
+                        <i data-lucide="sparkles" class="text-blue-600"></i>
+                        Analisis File Pending Klaim (Excel/CSV)
+                    </h2>
+                    <p class="text-sm text-slate-500">Unggah file feedback pending dari E-Klaim/BPJS untuk dianalisis AI secara otomatis (Iterasi, PRB, Poli Gigi, HD, Fragmentasi, Kunjungan Berulang).</p>
+                </div>
+                <div class="flex items-center gap-3 w-full md:w-auto justify-end">
+                    <button onclick="generateSamplePendingData()" class="px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-medium rounded-lg transition flex items-center gap-2">
+                        <i data-lucide="database" class="w-4 h-4 text-amber-500"></i> Load Data Sample
+                    </button>
+                    <label class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg shadow-sm cursor-pointer transition flex items-center gap-2">
+                        <i data-lucide="upload" class="w-4 h-4"></i> Unggah Excel Pending
+                        <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleFileUpload(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Dashboard Analytics Summary -->
+            <div id="analytics-container" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Total Kasus Pending</div>
+                    <div class="text-2xl font-bold text-slate-900 mt-1" id="stat-total-case">0</div>
+                    <div class="text-xs text-slate-400 mt-1">Berkas terdeteksi</div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Kategori Terbanyak</div>
+                    <div class="text-2xl font-bold text-blue-600 mt-1" id="stat-top-category">-</div>
+                    <div class="text-xs text-slate-400 mt-1" id="stat-top-category-count">0 berkas</div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Estimasi Nilai Klaim</div>
+                    <div class="text-2xl font-bold text-emerald-600 mt-1" id="stat-total-amount">Rp 0</div>
+                    <div class="text-xs text-slate-400 mt-1">Potensi klaim tertunda</div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Status AI Engine</div>
+                    <div class="text-2xl font-bold text-purple-600 mt-1" id="stat-ai-ready">Ready</div>
+                    <div class="text-xs text-emerald-600 font-medium mt-1">Auto-Draft Response Active</div>
+                </div>
+            </div>
+
+            <!-- Grid Layout: Table & AI Analysis Panel -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Table List Pending (7 Cols) -->
+                <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between flex-wrap gap-2">
+                        <h3 class="font-semibold text-slate-800 text-sm flex items-center gap-2">
+                            <i data-lucide="list" class="w-4 h-4 text-slate-500"></i> Daftar Kasus Pending Klaim
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="search-pending" placeholder="Cari SEP / RM / Pasien..." onkeyup="filterPendingTable()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <button onclick="exportAnalyzedData()" class="px-3 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-medium rounded-md transition flex items-center gap-1">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export XLS Hasil
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto custom-scrollbar flex-1 max-h-[550px]">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider sticky top-0 z-10">
+                                <tr>
+                                    <th class="p-3 border-b">No. SEP / RM</th>
+                                    <th class="p-3 border-b">Pasien / INACBG</th>
+                                    <th class="p-3 border-b">Kategori AI</th>
+                                    <th class="p-3 border-b text-right">Tarif</th>
+                                    <th class="p-3 border-b text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pending-table-body" class="text-xs divide-y divide-slate-100 text-slate-700">
+                                <tr>
+                                    <td colspan="5" class="p-8 text-center text-slate-400">
+                                        <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                                        Belum ada data pending. Silakan unggah file Excel atau klik "Load Data Sample".
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- AI Analysis & Response Card (5 Cols) -->
+                <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-4 border-b border-slate-200 bg-slate-900 text-white flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="cpu" class="w-5 h-5 text-blue-400"></i>
+                            <h3 class="font-semibold text-sm">AI Recommendation Engine</h3>
+                        </div>
+                        <span id="ai-kategori-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/20 text-blue-300 border border-blue-400/30">Select Case</span>
+                    </div>
+
+                    <div class="p-5 space-y-4 custom-scrollbar flex-1 max-h-[550px] overflow-y-auto" id="ai-details-panel">
+                        <div class="text-center py-12 text-slate-400">
+                            <i data-lucide="corner-down-left" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
+                            Pilih salah satu kasus pending di tabel sebelah kiri untuk melihat rekomendasi AI, draf bantahan, dan berkas pendukung.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: KNOWLEDGE BASE REGULASI JKN ==================== -->
+        <div id="tab-content-kb" class="space-y-6 hidden">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2 mb-1">
+                    <i data-lucide="book-open" class="text-purple-600"></i>
+                    Knowledge Base & BA Kesepakatan BPJS Kesehatan
+                </h2>
+                <p class="text-sm text-slate-500">Dasar hukum acuan yang digunakan AI Engine untuk memvalidasi dan menyusun draf bantahan pending klaim.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="kb-cards-container">
+                <!-- KB Cards generated via JS -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- JavaScript Data Logic -->
+    <script>
+        // ================= STATE & KNOWLEDGE BASE =================
+        let pendingData = [];
+        let selectedPendingIndex = null;
+
+        const knowledgeBase = [
+            {
+                kategori: 'ITERASI',
+                title: 'Iterasi Obat Kronis & Fornas',
+                dasarHukum: 'BA Kesepakatan 2024 & Juknis Apotek Online BPJS',
+                deskripsi: 'Mengatur interval pengambilan obat kronis bertahap (Iter). Evaluasi dilakukan jika terjadi early refill (<30 hari), klaim dosis berturut-turut, atau klaim yang seharusnya tanpa kunjungan ulang.',
+                berkas: ['Copy Resep Asal (Iter 0) & Resep Iterasi', 'History Dispensing Apotek Online / SIMRS', 'CPPT Penyesuaian Dosis / BA Kesepakatan Iter']
+            },
+            {
+                kategori: 'PRB',
+                title: 'Program Rujuk Balik (PRB)',
+                dasarHukum: 'Permenkes No. 26/2021 & Panduan PRB BPJS',
+                deskripsi: 'Pasien penyakit kronis stabil (Diabetes, Hipertensi, Jantung, dll) wajib dirujuk balik ke FKTP setelah 3 bulan penanganan stabil di FKRTL.',
+                berkas: ['Surat Keterangan PRB dari DPJP', 'Resume Medis Kronis Stabil', 'Resep Obat PRB 30 Hari']
+            },
+            {
+                kategori: 'GIGI',
+                title: 'Pelayanan Poli Gigi & Mulut',
+                dasarHukum: 'Pedoman Koding ICD-9-CM Poli Gigi & BA BPJS',
+                deskripsi: 'Mencegah unbundling koding tindakan gigi. Memastikan kesesuaian antara regio gigi pada odontogram dengan koding tindakan yang diajukan.',
+                berkas: ['Lembar Odontogram Sah', 'Foto Rontgen Dental / Panoramik', 'Laporan Tindakan Gigi']
+            },
+            {
+                kategori: 'HD',
+                title: 'Hemodialisa & Traveling Dialysis',
+                dasarHukum: 'Juknis Pelayanan HD BPJS & Pernefri',
+                deskripsi: 'Validasi masa berlaku SPRI HD (maks 3 bulan), lembar observasi rutin, serta syarat khusus pemberian Epoetin (EPO) atau traveling dialysis.',
+                berkas: ['SPRI Hemodialisa Aktif', 'Lembar Traveling Dialysis (jika ada)', 'Hasil Lab Hb Terbaru (Klaim EPO)']
+            },
+            {
+                kategori: 'KUNJUNGAN_BERULANG',
+                title: 'Kunjungan Control < 31 Hari',
+                dasarHukum: 'BA Kesepakatan Koding Episode Pelayanan',
+                deskripsi: 'Memastikan apakah kunjungan ulangan dalam rentang <31 hari merupakan kelanjutan perawatan yang sah, komplikasi, atau episode baru.',
+                berkas: ['Surat Kontrol Ulang DPJP', 'Resume Medis Kunjungan Sebelumnya', 'Hasil Laboratorium / Penunjang']
+            },
+            {
+                kategori: 'FRAGMENTASI',
+                title: 'Fragmentasi & Unbundling Service',
+                dasarHukum: 'Pedoman E-Klaim INACBG & Anti-Unbundling Rule',
+                deskripsi: 'Mencegah pemecahan paket pelayanan dalam satu rangkaian perawatan. Tindakan yang merupakan paket wajib dimasukkan dalam 1 SEP/episode.',
+                berkas: ['Laporan Operasi Lengkap', 'Jadwal Rencana Tindakan DPJP', 'Rincian Billing SIMRS']
+            }
+        ];
+
+        // Sample Data Fallback
+        const samplePendingRows = [
+            {
+                sep: '1123R0010926V002089',
+                rm: '146428',
+                pasien: 'Pasien Rawat Jalan SAR',
+                inacbg: 'Q-5-44-0',
+                tarif: 205900,
+                alasan: 'Klaim TL, Pasien mendapat obat dan dosis yang sama bulan mei-juli, terdapat kunjungan setiap bulan. sesuai BA Kesepakatan 2024 bulan Agst dapat dilakukan iter, september 2026 seharusnya tidak ada kunjungan | ITER'
+            },
+            {
+                sep: '1123R0010926V020435',
+                rm: '188712',
+                pasien: 'Pasien Neurologi SAR',
+                inacbg: 'Q-5-44-0',
+                tarif: 205900,
+                alasan: 'Klaim TL, Pasien mendapat obat dan dosis yang sama bulan April-Juni, terdapat kunjungan setiap bulan. sesuai BA Kesepakatan 2024 bulan Juli dapat dilakukan iter, Agust&Sept tidak ada kunjungan | ITER'
+            }
+        ];
+
+        // ================= INITIALIZATION & CLOCK =================
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            startClock();
+            renderKBCards();
+        });
+
+        function startClock() {
+            setInterval(() => {
+                const now = new Date();
+                document.getElementById('clock-time').innerText = now.toLocaleTimeString('id-ID');
+                document.getElementById('clock-date').innerText = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            }, 1000);
+        }
+
+        // ================= TAB NAVIGATION =================
+        function switchTab(tab) {
+            const pendingTab = document.getElementById('tab-content-pending');
+            const kbTab = document.getElementById('tab-content-kb');
+
+            const btnPending = document.getElementById('tab-btn-pending');
+            const btnKb = document.getElementById('tab-btn-kb');
+
+            pendingTab.classList.add('hidden');
+            kbTab.classList.add('hidden');
+
+            btnPending.className = "py-4 px-1 text-sm font-medium flex items-center space-x-2 text-slate-500 hover:text-slate-700";
+            btnKb.className = "py-4 px-1 text-sm font-medium flex items-center space-x-2 text-slate-500 hover:text-slate-700";
+
+            if (tab === 'pending') {
+                pendingTab.classList.remove('hidden');
+                btnPending.className = "py-4 px-1 text-sm font-medium flex items-center space-x-2 tab-active";
+            } else if (tab === 'kb') {
+                kbTab.classList.remove('hidden');
+                btnKb.className = "py-4 px-1 text-sm font-medium flex items-center space-x-2 tab-active";
+            }
+        }
+
+        // ================= AI CLASSIFIER & PENDING LOGIC =================
+        function classifyPendingReason(reasonText) {
+            const lower = reasonText.toLowerCase();
+            
+            if (lower.includes('iter') || 
+                lower.includes('30 hari') || 
+                lower.includes('fornas') || 
+                lower.includes('apotek online') || 
+                lower.includes('refill') ||
+                lower.includes('dosis yang sama') ||
+                lower.includes('seharusnya tidak ada kunjungan') ||
+                lower.includes('ba kesepakatan 2024')) {
+                return 'ITERASI';
+            } else if (lower.includes('prb') || lower.includes('rujuk balik') || lower.includes('kronis stabil')) {
+                return 'PRB';
+            } else if (lower.includes('gigi') || lower.includes('odontogram') || lower.includes('tumpatan') || lower.includes('ekstraksi')) {
+                return 'GIGI';
+            } else if (lower.includes('hd') || lower.includes('hemodialisa') || lower.includes('spri') || lower.includes('epo')) {
+                return 'HD';
+            } else if (lower.includes('kunjungan berulang') || lower.includes('< 31') || lower.includes('kontrol') || lower.includes('berulang')) {
+                return 'KUNJUNGAN_BERULANG';
+            } else if (lower.includes('fragmentasi') || lower.includes('unbundling') || lower.includes('terpisah')) {
+                return 'FRAGMENTASI';
+            }
+            return 'LAINNYA';
+        }
+
+        function generateAIAnalysis(row) {
+            const category = classifyPendingReason(row.alasan);
+            let rootCause = "", draftResponse = "", supportDocs = [];
+
+            switch (category) {
+                case 'ITERASI':
+                    rootCause = "Verifikator mengidentifikasi klaim sebagai obat kronis dosis stabil yang sesuai BA Kesepakatan 2024 seharusnya diproses secara Iterasi (tanpa Kunjungan Ulangan beruntut ke FKRTL).";
+                    draftResponse = `Menanggapi pending klaim SEP ${row.sep}, pelayanan obat pasien dilakukan sesuai indikasi medis dan penyesuaian dosis rutin oleh DPJP. Berkas resep iterasi dan history dispensing farmasi terlampir untuk proses konfirmasi klaim.`;
+                    supportDocs = ["Copy Resep Asal & Resep Iterasi", "History Dispensing Apotek Online / SIMRS", "CPPT Catatan Evaluasi Dosis DPJP", "Klaim BA Kesepakatan Iter 2024"];
+                    break;
+                case 'PRB':
+                    rootCause = "Pasien diagnosa kronis telah stabil selama 3 bulan namun belum terdaftar/dirujuk balik ke FKTP melalui Program PRB BPJS.";
+                    draftResponse = `Untuk SEP ${row.sep}, pasien saat ini masih dalam tahap evaluasi kombinasi obat oleh DPJP dan memerlukan penyesuaian klinis sehingga belum memenuhi kriteria rujuk balik penuh ke FKTP.`;
+                    supportDocs = ["Resume Medis DPJP (Evaluasi Dosis)", "Surat Keterangan Masih Pelayanan FKRTL", "Formulir Evaluasi PRB"];
+                    break;
+                case 'GIGI':
+                    rootCause = "Koding tindakan gigi dianggap unbundling atau terdapat perbedaan lokasi regio gigi pada billing vs klaim.";
+                    draftResponse = `Klaim tindakan poli gigi SEP ${row.sep} telah sesuai dengan indikasi medis. Tindakan yang dilakukan merupakan dua prosedur terpisah pada elemen gigi yang berbeda sesuai odontogram terlampir.`;
+                    supportDocs = ["Lembar Odontogram Terkonfirmasi DPJP", "Foto Rontgen Dental / Panoramik", "Rincian Billing Tindakan Gigi SIMRS"];
+                    break;
+                case 'HD':
+                    rootCause = "Berkas klaim Hemodialisa tidak melampirkan SPRI HD aktif 3 bulanan atau evaluasi lab Hb untuk klaim terapi Epoetin.";
+                    draftResponse = `Bersama ini kami lampirkan perpanjangan SPRI Hemodialisa yang masih berlaku untuk SEP ${row.sep} beserta hasil pemeriksaan Hb terbaru pendukung terapi Epoetin.`;
+                    supportDocs = ["Surat Penjaminan Rawat Inap/HD (SPRI HD)", "Hasil Laboratorium Hb 3 Bulan Terakhir", "Lembar Observasi Hemodialisa"];
+                    break;
+                case 'KUNJUNGAN_BERULANG':
+                    rootCause = "Kunjungan poli <31 hari setelah episode rawat inap/jalan dianggap sebagai episode berlanjut yang harus disatukan.";
+                    draftResponse = `Kunjungan ulang pasien pada SEP ${row.sep} merupakan episode baru atas indikasi keluhan akut berlainan, bukan merupakan kontrol rutin terjadwal dari episode sebelumnya.`;
+                    supportDocs = ["Surat Kontrol DPJP", "Resume Medis Kunjungan Sebelumnya", "Bukti Keluhan Akut Baru (CPPT/Triase)"];
+                    break;
+                case 'FRAGMENTASI':
+                    rootCause = "Beberapa prosedur tindakan medis dalam rentang singkat terdeteksi sebagai fragmentasi (unbundling INACBG).";
+                    draftResponse = `Tindakan medis pada SEP ${row.sep} dilakukan secara terpisah karena indikasi kedaruratan klinis berlanjut dan tidak dapat diselesaikan dalam 1 sesi operasi.`;
+                    supportDocs = ["Laporan Operasi I & II", "Justifikasi Medis DPJP", "Lembar Anestesi & Catatan Keperawatan"];
+                    break;
+                default:
+                    rootCause = "Alasan pending memerlukan konfirmasi resume medis & rincian billing SIMRS lebih lanjut.";
+                    draftResponse = `Mohon verifikasi ulang untuk SEP ${row.sep}, berkas pendukung resume medis dan rincian pelayanan telah kami sesuaikan dengan regulasi JKN yang berlaku.`;
+                    supportDocs = ["Resume Medis Lengkap", "Rincian Billing SIMRS", "Berkas Penunjang Diagnostik"];
+            }
+
+            return { category, rootCause, draftResponse, supportDocs };
+        }
+
+        function loadPendingData(rows) {
+            pendingData = rows.map((r, idx) => {
+                const aiResult = generateAIAnalysis(r);
+                return {
+                    id: idx + 1,
+                    sep: r.sep || r.SEP || r.No_SEP || '-',
+                    rm: r.rm || r.MRN || r.No_RM || '-',
+                    pasien: r.pasien || r.NAMA_PASIEN || r.Nama_Pasien || 'Pasien BPJS',
+                    inacbg: r.inacbg || r.INACBG || r.Kode_INACBG || 'INACBG',
+                    tarif: parseFloat(r.tarif || r.TOTAL_TARIF || r.TARIF_RS || 0),
+                    alasan: r.alasan || 'Pending BPJS',
+                    category: aiResult.category,
+                    rootCause: aiResult.rootCause,
+                    draftResponse: aiResult.draftResponse,
+                    supportDocs: aiResult.supportDocs
+                };
+            });
+
+            updatePendingUI();
+            if (pendingData.length > 0) {
+                selectPendingItem(0);
+            }
+        }
+
+        function generateSamplePendingData() {
+            loadPendingData(samplePendingRows);
+        }
+
+        // ================= MULTI-COLUMN EXCEL PARSER =================
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+
+                if (jsonData.length === 0) {
+                    alert('File Excel kosong atau format tidak sesuai.');
+                    return;
+                }
+
+                // Parse & gabungkan kolom KETERANGAN dan ALASAN (sesuai pending_iter.xlsx)
+                const parsedRows = jsonData.map(row => {
+                    const detailKet = row['KETERANGAN'] || row['keterangan'] || row['Alasan_Pending_BPJS'] || '';
+                    const katAlasan = row['ALASAN'] || row['alasan'] || '';
+                    const fullReason = [detailKet, katAlasan].filter(Boolean).join(' | ');
+
+                    return {
+                        sep: row['SEP'] || row['No_SEP'] || row['NO_SEP'] || row['No SEP'] || '',
+                        rm: row['MRN'] || row['No_RM'] || row['NO_RM'] || row['RM'] || row['No RM'] || '',
+                        pasien: row['NAMA_PASIEN'] || row['Nama_Pasien'] || row['Nama'] || row['POLI'] || 'Pasien BPJS',
+                        inacbg: row['INACBG'] || row['Kode_INACBG'] || row['Kode INACBG'] || '',
+                        tarif: row['TOTAL_TARIF'] || row['TARIF_RS'] || row['Tarif'] || row['Biaya'] || 0,
+                        alasan: fullReason || 'Pending BPJS'
+                    };
+                });
+
+                loadPendingData(parsedRows);
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function updatePendingUI() {
+            const tbody = document.getElementById('pending-table-body');
+            const badgeCount = document.getElementById('badge-pending-count');
+            
+            badgeCount.innerText = pendingData.length;
+            document.getElementById('stat-total-case').innerText = pendingData.length;
+
+            let totalTarif = 0;
+            const catCounts = {};
+
+            if (pendingData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="p-8 text-center text-slate-400">
+                            <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                            Belum ada data pending. Silakan unggah file Excel atau klik "Load Data Sample".
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = pendingData.map((item, idx) => {
+                totalTarif += item.tarif;
+                catCounts[item.category] = (catCounts[item.category] || 0) + 1;
+
+                const catBadgeColor = getCategoryBadgeColor(item.category);
+                const isSelected = selectedPendingIndex === idx;
+
+                return `
+                    <tr class="hover:bg-blue-50/50 cursor-pointer transition ${isSelected ? 'bg-blue-50 font-medium' : ''}" onclick="selectPendingItem(${idx})">
+                        <td class="p-3 border-b">
+                            <div class="font-semibold text-slate-900">${item.sep}</div>
+                            <div class="text-slate-400 text-[11px]">RM: ${item.rm}</div>
+                        </td>
+                        <td class="p-3 border-b">
+                            <div class="text-slate-800">${item.pasien}</div>
+                            <span class="inline-block bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[10px] font-mono">${item.inacbg}</span>
+                        </td>
+                        <td class="p-3 border-b">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${catBadgeColor}">
+                                ${item.category}
+                            </span>
+                        </td>
+                        <td class="p-3 border-b text-right font-medium text-slate-800">
+                            Rp ${item.tarif.toLocaleString('id-ID')}
+                        </td>
+                        <td class="p-3 border-b text-center">
+                            <button onclick="selectPendingItem(${idx})" class="p-1.5 text-blue-600 hover:bg-blue-100 rounded-lg transition">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('stat-total-amount').innerText = 'Rp ' + totalTarif.toLocaleString('id-ID');
+
+            let topCat = '-';
+            let maxCount = 0;
+            for (const cat in catCounts) {
+                if (catCounts[cat] > maxCount) {
+                    maxCount = catCounts[cat];
+                    topCat = cat;
+                }
+            }
+            document.getElementById('stat-top-category').innerText = topCat;
+            document.getElementById('stat-top-category-count').innerText = maxCount + ' berkas';
+
+            lucide.createIcons();
+        }
+
+        function getCategoryBadgeColor(cat) {
+            switch (cat) {
+                case 'ITERASI': return 'bg-purple-100 text-purple-700 border border-purple-200';
+                case 'PRB': return 'bg-amber-100 text-amber-700 border border-amber-200';
+                case 'GIGI': return 'bg-emerald-100 text-emerald-700 border border-emerald-200';
+                case 'HD': return 'bg-rose-100 text-rose-700 border border-rose-200';
+                case 'KUNJUNGAN_BERULANG': return 'bg-blue-100 text-blue-700 border border-blue-200';
+                case 'FRAGMENTASI': return 'bg-indigo-100 text-indigo-700 border border-indigo-200';
+                default: return 'bg-slate-100 text-slate-700 border border-slate-200';
+            }
+        }
+
+        function selectPendingItem(idx) {
+            selectedPendingIndex = idx;
+            updatePendingUI();
+
+            const item = pendingData[idx];
+            const panel = document.getElementById('ai-details-panel');
+            const badge = document.getElementById('ai-kategori-badge');
+
+            badge.innerText = item.category;
+
+            panel.innerHTML = `
+                <div class="space-y-4 text-xs">
+                    <!-- Alasan Pending Original -->
+                    <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+                        <div class="font-semibold text-rose-800 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i> Alasan Pending BPJS (Keterangan File)
+                        </div>
+                        <p class="text-rose-900 leading-relaxed font-mono text-[11px]">${item.alasan}</p>
+                    </div>
+
+                    <!-- Akar Masalah AI -->
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-lg">
+                        <div class="font-semibold text-slate-800 mb-1 flex items-center gap-1.5">
+                            <i data-lucide="search" class="w-4 h-4 text-blue-600"></i> Analisis Akar Masalah (Root Cause)
+                        </div>
+                        <p class="text-slate-700 leading-relaxed">${item.rootCause}</p>
+                    </div>
+
+                    <!-- Draf Bantahan / Jawaban -->
+                    <div class="p-3.5 bg-blue-50/70 border border-blue-200 rounded-lg">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <div class="font-semibold text-blue-900 flex items-center gap-1.5">
+                                <i data-lucide="file-text" class="w-4 h-4 text-blue-600"></i> Draf Jawaban / Bantahan Resmi
+                            </div>
+                            <button onclick="copyDraftText('${encodeURIComponent(item.draftResponse)}')" class="px-2 py-1 bg-white border border-blue-300 hover:bg-blue-100 text-blue-700 rounded text-[11px] font-medium flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3 h-3"></i> Copy Teks
+                            </button>
+                        </div>
+                        <p class="text-slate-800 leading-relaxed bg-white p-2.5 rounded border border-blue-100 font-sans">${item.draftResponse}</p>
+                    </div>
+
+                    <!-- Berkas Pendukung SIMRS -->
+                    <div class="p-3.5 bg-emerald-50/60 border border-emerald-200 rounded-lg">
+                        <div class="font-semibold text-emerald-900 mb-2 flex items-center gap-1.5">
+                            <i data-lucide="check-square" class="w-4 h-4 text-emerald-600"></i> Berkas Pendukung yang Wajib Dilampirkan
+                        </div>
+                        <ul class="space-y-1.5">
+                            ${item.supportDocs.map(doc => `
+                                <li class="flex items-center gap-2 text-slate-700">
+                                    <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 flex-shrink-0"></i>
+                                    <span>${doc}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            lucide.createIcons();
+        }
+
+        function copyDraftText(encodedText) {
+            const text = decodeURIComponent(encodedText);
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Draf jawaban berhasil disalin ke clipboard!');
+            });
+        }
+
+        function filterPendingTable() {
+            const query = document.getElementById('search-pending').value.toLowerCase();
+            const rows = document.querySelectorAll('#pending-table-body tr');
+
+            rows.forEach((row, idx) => {
+                if (!pendingData[idx]) return;
+                const text = (pendingData[idx].sep + ' ' + pendingData[idx].rm + ' ' + pendingData[idx].pasien).toLowerCase();
+                if (text.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function exportAnalyzedData() {
+            if (pendingData.length === 0) {
+                alert('Tidak ada data pending untuk diekspor.');
+                return;
+            }
+
+            const exportRows = pendingData.map(item => ({
+                'No. SEP': item.sep,
+                'No. RM': item.rm,
+                'Nama Pasien': item.pasien,
+                'Kode INACBG': item.inacbg,
+                'Tarif Klaim': item.tarif,
+                'Alasan Pending BPJS': item.alasan,
+                'Kategori AI': item.category,
+                'Analisis Akar Masalah': item.rootCause,
+                'Draf Jawaban / Bantahan': item.draftResponse,
+                'Berkas Pendukung Wajib': item.supportDocs.join('; ')
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(exportRows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Hasil Analisis Pending AI");
+            XLSX.writeFile(wb, "Hasil_Analisis_Pending_BPJS_AI.xlsx");
+        }
+
+        // ================= KNOWLEDGE BASE CARDS =================
+        function renderKBCards() {
+            const container = document.getElementById('kb-cards-container');
+            container.innerHTML = knowledgeBase.map(kb => `
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${getCategoryBadgeColor(kb.kategori)}">
+                                ${kb.kategori}
+                            </span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base mb-1">${kb.title}</h3>
+                        <p class="text-slate-500 text-xs font-medium mb-3">${kb.dasarHukum}</p>
+                        <p class="text-slate-700 text-xs leading-relaxed mb-4">${kb.deskripsi}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100">
+                        <div class="text-[11px] font-semibold text-slate-500 mb-1">Standard Check / Berkas Pendukung:</div>
+                        <ul class="space-y-1 text-xs">
+                            ${kb.berkas.map(b => `
+                                <li class="flex items-center gap-1.5 text-slate-600">
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-blue-500"></i>
+                                    <span>${b}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Pre-Claim Analytics | Audit Klaim RI & RJ</title>
+    <style>
+        :root {
+            --navy: #102a43;
+            --blue: #1769aa;
+            --blue2: #eaf4fc;
+            --bg: #f3f6fa;
+            --ink: #1e293b;
+            --muted: #64748b;
+            --line: #dbe4ee;
+            --green: #16845b;
+            --greenbg: #e8f7f0;
+            --red: #b42318;
+            --redbg: #fff0ee;
+            --amber: #a96500;
+            --amberbg: #fff6e5;
+            --purple: #6d4bc3;
+            --purplebg: #f1edff;
+            --white: #fff;
+            --shadow: 0 8px 26px rgba(15, 41, 67, .06)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            font: 14px/1.5 Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            color: var(--ink)
+        }
+
+        header {
+            background: linear-gradient(120deg, #102a43, #155f98 70%, #2379b5);
+            color: #fff;
+            padding: 25px max(20px, calc((100% - 1500px)/2));
+            box-shadow: 0 5px 18px #102a4322
+        }
+
+        header .eyebrow {
+            font-size: 11px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: #cde5f8;
+            font-weight: 800
+        }
+
+        header h1 {
+            margin: 5px 0;
+            font-size: 27px;
+            letter-spacing: -.03em
+        }
+
+        header p {
+            margin: 0;
+            color: #dcecf8;
+            max-width: 900px
+        }
+
+        main {
+            max-width: 1500px;
+            margin: 22px auto;
+            padding: 0 18px
+        }
+
+        .panel {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            padding: 17px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow)
+        }
+
+        h2 {
+            font-size: 16px;
+            margin: 0 0 12px;
+            color: var(--navy)
+        }
+
+        h3 {
+            font-size: 13px;
+            margin: 0 0 8px;
+            color: var(--navy)
+        }
+
+        .muted,
+        .hint {
+            color: var(--muted)
+        }
+
+        .hint {
+            font-size: 11px;
+            margin-top: 7px
+        }
+
+        .small {
+            font-size: 11px
+        }
+
+        .topline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .uploadbox {
+            border: 1.5px dashed #9dbbd4;
+            border-radius: 13px;
+            background: #f8fbfe;
+            padding: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap
+        }
+
+        .uploadleft {
+            display: flex;
+            gap: 12px;
+            align-items: center
+        }
+
+        .uploadicon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #e5f1fb;
+            display: grid;
+            place-items: center;
+            color: var(--blue);
+            font-size: 21px
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 9px;
+            padding: 9px 13px;
+            font-weight: 700;
+            cursor: pointer;
+            font: inherit;
+            font-size: 12px
+        }
+
+        .btn.primary {
+            background: var(--blue);
+            color: #fff
+        }
+
+        .btn.secondary {
+            background: #eaf0f6;
+            color: var(--navy)
+        }
+
+        .btn.danger {
+            background: #fff0ee;
+            color: var(--red)
+        }
+
+        .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed
+        }
+
+        input,
+        select {
+            padding: 9px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+            font-size: 12px;
+            max-width: 100%
+        }
+
+        input[type=file] {
+            display: none
+        }
+
+        .uploadlabel {
+            display: inline-block;
+            background: var(--blue);
+            color: white;
+            border-radius: 9px;
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer
+        }
+
+        .filelist {
+            display: grid;
+            gap: 7px;
+            margin-top: 12px
+        }
+
+        .fileitem {
+            display: grid;
+            grid-template-columns: minmax(180px, 1fr) 130px 105px auto;
+            gap: 10px;
+            align-items: center;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 9px 11px;
+            font-size: 12px
+        }
+
+        .filetitle {
+            font-weight: 700;
+            overflow-wrap: anywhere
+        }
+
+        .filemeta {
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border-radius: 30px;
+            padding: 3px 8px;
+            font-size: 10px;
+            font-weight: 800;
+            background: #edf2f7;
+            color: #425466;
+            white-space: nowrap
+        }
+
+        .tag.ri {
+            background: #e6f1ff;
+            color: #175a9b
+        }
+
+        .tag.rj {
+            background: #e5f8f0;
+            color: #08764e
+        }
+
+        .tag.mix {
+            background: #f1edff;
+            color: #6941c6
+        }
+
+        .tag.red {
+            background: var(--redbg);
+            color: var(--red)
+        }
+
+        .tag.amber {
+            background: var(--amberbg);
+            color: var(--amber)
+        }
+
+        .tag.green {
+            background: var(--greenbg);
+            color: var(--green)
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: end
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 135px
+        }
+
+        .field.grow {
+            flex: 1;
+            min-width: 190px
+        }
+
+        .field label {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 650
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(130px, 1fr));
+            gap: 10px;
+            margin: 0 0 15px
+        }
+
+        .metric {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 13px;
+            min-width: 0
+        }
+
+        .metric .label {
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        .metric .value {
+            font-size: 21px;
+            line-height: 1.25;
+            font-weight: 850;
+            margin-top: 5px;
+            color: var(--navy);
+            overflow-wrap: anywhere
+        }
+
+        .metric .sub {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 4px
+        }
+
+        .metric.red .value {
+            color: var(--red)
+        }
+
+        .metric.green .value {
+            color: var(--green)
+        }
+
+        .metric.amber .value {
+            color: var(--amber)
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            overflow: auto;
+            padding: 4px;
+            background: #e9eff5;
+            border-radius: 12px;
+            margin: 0 0 16px
+        }
+
+        .tab {
+            white-space: nowrap;
+            border: 0;
+            background: transparent;
+            color: #526477;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 750;
+            padding: 10px 14px;
+            border-radius: 9px;
+            cursor: pointer
+        }
+
+        .tab.active {
+            background: #fff;
+            color: var(--navy);
+            box-shadow: 0 2px 8px #102a4312
+        }
+
+        .view {
+            display: none
+        }
+
+        .view.active {
+            display: block
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px
+        }
+
+        .grid3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px
+        }
+
+        .barlist {
+            display: grid;
+            gap: 10px
+        }
+
+        .barrow {
+            display: grid;
+            grid-template-columns: minmax(100px, 1.15fr) 2fr auto;
+            gap: 9px;
+            align-items: center;
+            font-size: 11px
+        }
+
+        .barlabel {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .barbg {
+            height: 9px;
+            background: #edf2f7;
+            border-radius: 40px;
+            overflow: hidden
+        }
+
+        .bar {
+            height: 100%;
+            background: linear-gradient(90deg, #287db5, #56a1d0);
+            border-radius: 40px
+        }
+
+        .bar.rj {
+            background: linear-gradient(90deg, #12966a, #56c59b)
+        }
+
+        .bar.alert {
+            background: linear-gradient(90deg, #c45a43, #e99b56)
+        }
+
+        .barval {
+            font-variant-numeric: tabular-nums;
+            font-weight: 750;
+            white-space: nowrap
+        }
+
+        .tablewrap {
+            overflow: auto;
+            max-height: 520px;
+            border: 1px solid var(--line);
+            border-radius: 10px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+            font-size: 11px
+        }
+
+        th,
+        td {
+            padding: 9px 10px;
+            border-bottom: 1px solid #e8eef5;
+            text-align: left
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            background: #edf4fa;
+            color: #23415d;
+            z-index: 1;
+            font-weight: 800
+        }
+
+        tr:hover td {
+            background: #f8fbff
+        }
+
+        .num {
+            text-align: right;
+            font-variant-numeric: tabular-nums
+        }
+
+        .empty {
+            padding: 25px;
+            text-align: center;
+            color: var(--muted)
+        }
+
+        .note {
+            border-left: 4px solid #e5a23b;
+            background: #fff8e9;
+            padding: 11px 13px;
+            border-radius: 7px;
+            font-size: 11px;
+            color: #664b1b
+        }
+
+        .rulecard {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 11px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start
+        }
+
+        .rulecount {
+            font-size: 18px;
+            font-weight: 850;
+            min-width: 28px;
+            color: var(--navy)
+        }
+
+        .rulebody {
+            min-width: 0
+        }
+
+        .rulebody b {
+            font-size: 12px
+        }
+
+        .rulebody div {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 2px
+        }
+
+        .pill {
+            padding: 2px 7px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 850
+        }
+
+        .critical {
+            background: var(--redbg);
+            color: var(--red)
+        }
+
+        .warning {
+            background: var(--amberbg);
+            color: var(--amber)
+        }
+
+        .info {
+            background: var(--blue2);
+            color: var(--blue)
+        }
+
+        .good {
+            background: var(--greenbg);
+            color: var(--green)
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        .sourcebox {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.65
+        }
+
+        .sourcebox a {
+            color: #1769aa;
+            text-decoration: none
+        }
+
+        .sourcebox a:hover {
+            text-decoration: underline
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 10px;
+            padding: 12px 4px 24px
+        }
+
+        .statusline {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 9px
+        }
+
+        .mono {
+            font-variant-numeric: tabular-nums
+        }
+
+        .chiprow {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap
+        }
+
+        .chip {
+            background: #f0f4f8;
+            border-radius: 7px;
+            padding: 5px 8px;
+            font-size: 10px;
+            color: #526477
+        }
+
+        .nowrap {
+            white-space: nowrap
+        }
+
+        @media(max-width:1050px) {
+            .metrics {
+                grid-template-columns: repeat(3, 1fr)
+            }
+
+            .grid2 {
+                grid-template-columns: 1fr
+            }
+
+            .fileitem {
+                grid-template-columns: 1fr 120px auto
+            }
+
+            .fileitem .filemeta {
+                display: none
+            }
+        }
+
+        @media(max-width:600px) {
+            header h1 {
+                font-size: 22px
+            }
+
+            .metrics {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            main {
+                padding: 0 10px
+            }
+
+            .panel {
+                padding: 13px
+            }
+
+            .fileitem {
+                grid-template-columns: 1fr auto
+            }
+
+            .fileitem select {
+                grid-column: 1
+            }
+
+            .fileitem button {
+                grid-column: 2;
+                grid-row: 1
+            }
+
+            .tab {
+                padding: 9px 10px
+            }
+
+            .barrow {
+                grid-template-columns: 95px 1fr auto
+            }
+
+            .metric .value {
+                font-size: 18px
+            }
+        }
+    </style>
+        <link rel="icon" href="logo.png" type="image/x-icon">
+</head>
+
+<body>
+    <header>
+        <div class="eyebrow">Hospital Revenue Cycle · Pre-Claim Intelligence</div>
+        <h1>Analisa Pre-Klaim</h1>
+        <p>Audit global klaim JKN Rawat Inap dan Rawat Jalan dari banyak file TXT/CSV. Gabungkan data, temukan anomali,
+            prioritaskan verifikasi, dan ekspor hasil telaah.</p>
+    </header>
+    <main>
+        <section class="panel">
+            <div class="topline">
+                <div>
+                    <h2 style="margin-bottom:3px">1. Unggah kumpulan file klaim</h2>
+                    <div class="hint" style="margin:0">Pilih beberapa file sekaligus. Mendukung TXT tab-separated
+                        e-Klaim, TSV, dan CSV dengan header kolom.</div>
+                </div><span class="tag mix">MULTI-FILE</span>
+            </div>
+            <div class="uploadbox" style="margin-top:12px">
+                <div class="uploadleft">
+                    <div class="uploadicon">⇧</div>
+                    <div><b>Tambahkan file klaim RI dan RJ</b>
+                        <div class="hint">Semua file digabung ke satu dataset analisis di browser.</div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="uploadlabel" for="fileInput">+ Pilih
+                        banyak file</label><input id="fileInput" type="file" accept=".txt,.tsv,.csv,text/plain,text/csv"
+                        multiple><button class="btn secondary" id="clearBtn">Hapus semua data</button></div>
+            </div>
+            <div id="fileList" class="filelist"></div>
+            <div id="loadStatus" class="statusline">Belum ada file yang dimuat.</div>
+            <div class="hint">Privasi: pemrosesan dilakukan lokal di browser. File tidak dikirim ke server dan tidak
+                disimpan ke localStorage. Baris identik yang terunggah berulang akan dihitung satu kali; SEP sama dengan
+                isi berbeda tetap dipertahankan dan ditandai untuk audit.</div>
+        </section>
+        <div id="app" class="hidden">
+            <section class="panel">
+                <div class="topline">
+                    <h2 style="margin:0">2. Filter dataset gabungan</h2><span id="datasetInfo" class="tag">0
+                        episode</span>
+                </div>
+                <div class="filters" style="margin-top:12px">
+                    <div class="field"><label>Tanggal dari</label><input id="fromDate" type="date"></div>
+                    <div class="field"><label>Tanggal sampai</label><input id="toDate" type="date"></div>
+                    <div class="field"><label>Jenis pelayanan</label><select id="serviceFilter">
+                            <option value="ALL">Semua layanan</option>
+                            <option value="RI">Rawat Inap</option>
+                            <option value="RJ">Rawat Jalan</option>
+                            <option value="UMUM">Belum terklasifikasi</option>
+                        </select></div>
+                    <div class="field"><label>DPJP</label><select id="doctorFilter">
+                            <option value="">Semua DPJP</option>
+                        </select></div>
+                    <div class="field grow"><label>Pencarian SEP / pasien / RM / diagnosis / CBG</label><input
+                            id="search" type="search" placeholder="Ketik kata kunci..."></div>
+                    <button class="btn primary" id="applyBtn">Terapkan</button><button class="btn secondary"
+                        id="resetBtn">Reset filter</button>
+                </div>
+                <div class="hint">Filter tanggal memakai <b>DISCHARGE_DATE</b> untuk RI dan <b>TGL_PELAYANAN/TGLSEP</b>
+                    untuk RJ. Baris tanpa tanggal tidak masuk saat filter tanggal diaktifkan.</div>
+            </section>
+            <nav class="tabs" aria-label="Navigasi analisis">
+                <button class="tab active" data-tab="global">Ringkasan Global</button><button class="tab"
+                    data-tab="ri">Rawat Inap</button><button class="tab" data-tab="rj">Rawat Jalan</button><button
+                    class="tab" data-tab="findings">Temuan & Rule Audit</button><button class="tab"
+                    data-tab="doctor">Analisis DPJP</button>
+            </nav>
+            <section id="view-global" class="view active">
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="label">Total episode</div>
+                        <div class="value" id="gCases">0</div>
+                        <div class="sub" id="gSplit">RI 0 · RJ 0</div>
+                    </div>
+                    <div class="metric">
+                        <div class="label">Total tarif klaim</div>
+                        <div class="value" id="gClaim">Rp0</div>
+                        <div class="sub">Jumlah TOTAL_TARIF yang terbaca</div>
+                    </div>
+                    <div class="metric">
+                        <div class="label">Total tarif RS</div>
+                        <div class="value" id="gRs">Rp0</div>
+                        <div class="sub">Jumlah TARIF_RS yang terbaca</div>
+                    </div>
+                    <div class="metric">
+                        <div class="label">Selisih klaim − RS</div>
+                        <div class="value" id="gGap">Rp0</div>
+                        <div class="sub">Σ (TOTAL_TARIF − TARIF_RS)</div>
+                    </div>
+                    <div class="metric red">
+                        <div class="label">Kasus defisit</div>
+                        <div class="value" id="gDeficit">0</div>
+                        <div class="sub" id="gDefPct">0% dari episode bertarif</div>
+                    </div>
+                    <div class="metric amber">
+                        <div class="label">Temuan audit</div>
+                        <div class="value" id="gAlerts">0</div>
+                        <div class="sub">Akumulasi rule yang terpicu</div>
+                    </div>
+                </div>
+                <div class="grid2">
+                    <div class="panel">
+                        <h2>Perbandingan Rawat Inap vs Rawat Jalan</h2>
+                        <div id="serviceCompare" class="barlist"></div>
+                        <div id="serviceComparisonTable" class="tablewrap" style="margin-top:12px"></div>
+                        <div class="hint">Perbandingan volume dan eksposur tarif pada data yang sedang difilter.</div>
+                    </div>
+                    <div class="panel">
+                        <h2>Komposisi temuan audit</h2>
+                        <div id="globalRuleBars" class="barlist"></div>
+                        <div class="hint">Satu episode dapat memiliki lebih dari satu temuan.</div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="topline">
+                        <h2 style="margin:0">Prioritas telaah klaim</h2><button class="btn secondary"
+                            id="exportGlobal">Ekspor data hasil filter</button>
+                    </div>
+                    <div class="hint">Daftar episode dengan jumlah/tingkat temuan terbanyak atau selisih negatif
+                        terbesar.</div>
+                    <div id="priorityTable" class="tablewrap" style="margin-top:10px"></div>
+                </div>
+                <div class="panel">
+                    <div class="topline">
+                        <h2 style="margin:0">Seluruh data klaim hasil filter</h2><span class="tag">PREVIEW 150
+                            BARIS</span>
+                    </div>
+                    <div id="allClaimsTable" class="tablewrap" style="margin-top:10px"></div>
+                </div>
+            </section>
+            <section id="view-ri" class="view">
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="label">Episode RI</div>
+                        <div class="value" id="riCases">0</div>
+                        <div class="sub">Data terfilter</div>
+                    </div>
+                    <div class="metric">
+                        <div class="label">Total klaim RI</div>
+                        <div class="value" id="riClaim">Rp0</div>
+                        <div class="sub">TOTAL_TARIF</div>
+                    </div>
+                    <div class="metric">
+                        <div class="label">Selisih RI</div>
+                        <div class="value" id="riGap">Rp0</div>
+                        <div class="sub">Klaim dikurangi tarif RS</div>
+                    </div>
+                    <div class="metric red">
+                        <div class="label">Kasus defisit RI</div>
+                        <div class="value" id="riDef">0</div>
+                        <div class="sub">Selisih negatif</div>
+                    </div>
+                    <div class="metric amber">
+                        <div class="label">Meninggal ≤ 3 hari</div>
+                        <div class="value" id="riDeath">0</div>
+                        <div class="sub">DISCHARGE_STATUS = 4</div>
+                    </div>
+                    <div class="metric">
+                        <div class="label">LOS maksimum</div>
+                        <div class="value" id="riLos">0 hari</div>
+                        <div class="sub" id="riLosDoc">DPJP: —</div>
+                    </div>
+                </div>
+                <div class="grid2">
+                    <div class="panel">
+                        <h2>LOS maksimum per DPJP</h2>
+                        <div id="riDoctorBars" class="barlist"></div>
+                    </div>
+                    <div class="panel">
+                        <h2>Kasus meninggal dengan LOS ≤ 3 hari</h2>
+                        <div class="hint">Rule internal yang pernah digunakan: DISCHARGE_STATUS = 4 dan LOS ≤ 3 hari.
+                            Kandidat telaah klinis, bukan penilaian mutu atau kelalaian.</div>
+                        <div id="riDeathTable" class="tablewrap" style="margin-top:9px"></div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="topline">
+                        <h2 style="margin:0">Kasus RI dengan selisih negatif terbesar</h2><button class="btn secondary"
+                            id="exportRi">Ekspor RI</button>
+                    </div>
+                    <div id="riDefTable" class="tablewrap" style="margin-top:10px"></div>
+                </div>
+            </section>
+            <section id="view-rj" class="view">
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="label">Kunjungan RJ</div>
+                        <div class="value" id="rjCases">0</div>
+                        <div class="sub">Data terfilter</div>
+                    </div>
+                    <div class="metric">
+                        <div class="label">Total klaim RJ</div>
+                        <div class="value" id="rjClaim">Rp0</div>
+                        <div class="sub">TOTAL_TARIF</div>
+                    </div>
+                    <div class="metric">
+                        <div class="label">Selisih RJ</div>
+                        <div class="value" id="rjGap">Rp0</div>
+                        <div class="sub">Klaim dikurangi tarif RS</div>
+                    </div>
+                    <div class="metric red">
+                        <div class="label">Kasus defisit RJ</div>
+                        <div class="value" id="rjDef">0</div>
+                        <div class="sub">Selisih negatif</div>
+                    </div>
+                    <div class="metric amber">
+                        <div class="label">SEP terindikasi ganda</div>
+                        <div class="value" id="rjDup">0</div>
+                        <div class="sub">Berdasarkan dataset terunggah</div>
+                    </div>
+                    <div class="metric">
+                        <div class="label">DPJP terbanyak</div>
+                        <div class="value" id="rjTopDoc" style="font-size:15px">—</div>
+                        <div class="sub" id="rjTopDocCount">0 kunjungan</div>
+                    </div>
+                </div>
+                <div class="grid2">
+                    <div class="panel">
+                        <h2>Jumlah kunjungan per DPJP</h2>
+                        <div id="rjDoctorBars" class="barlist"></div>
+                    </div>
+                    <div class="panel">
+                        <h2>Distribusi diagnosis terbanyak</h2>
+                        <div id="rjDiagBars" class="barlist"></div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="topline">
+                        <h2 style="margin:0">Kasus RJ dengan selisih negatif terbesar</h2><button class="btn secondary"
+                            id="exportRj">Ekspor RJ</button>
+                    </div>
+                    <div id="rjDefTable" class="tablewrap" style="margin-top:10px"></div>
+                </div>
+            </section>
+            <section id="view-findings" class="view">
+                <div class="topline">
+                    <div>
+                        <h2 style="margin:0">Rule audit pra-klaim</h2>
+                        <div class="hint">Rule berjalan pada seluruh jenis layanan. Gunakan sebagai penyaring risiko
+                            sebelum verifikasi akhir.</div>
+                    </div><button class="btn secondary" id="exportFindings">Ekspor temuan audit</button>
+                </div>
+                <div id="ruleCards" class="grid3" style="margin:13px 0"></div>
+                <div class="filters" style="margin-bottom:10px">
+                    <div class="field"><label>Prioritas</label><select id="severityFilter">
+                            <option value="ALL">Semua prioritas</option>
+                            <option value="KRITIS">Kritis</option>
+                            <option value="TINGGI">Tinggi</option>
+                            <option value="SEDANG">Sedang</option>
+                            <option value="INFORMASI">Informasi</option>
+                        </select></div>
+                    <div class="field"><label>Jenis rule</label><select id="ruleFilter">
+                            <option value="ALL">Semua rule</option>
+                        </select></div>
+                    <div class="field"><label>Minimal defisit (Rp)</label><input type="number" id="threshold"
+                            value="1000000" min="0" step="100000"></div>
+                    <div class="field"><label>Batas LOS panjang (hari)</label><input type="number" id="losThreshold"
+                            value="30" min="1" step="1"></div><button class="btn primary" id="applyRules">Terapkan
+                        rule</button>
+                </div>
+                <div id="findingCount" class="hint" style="margin-bottom:8px"></div>
+                <div id="findingsTable" class="tablewrap"></div>
+                <div class="note" style="margin-top:12px"><b>Catatan:</b> temuan bukan keputusan pending/retur BPJS.
+                    Selisih negatif tidak otomatis membuktikan undercoding. Validitas diagnosis, prosedur, severity,
+                    episode, indikasi medis, dan dokumen harus diperiksa terhadap resume medis, rekam medis, hasil
+                    grouper, serta ketentuan yang berlaku.</div>
+            </section>
+            <section id="view-doctor" class="view">
+                <div class="topline">
+                    <div>
+                        <h2 style="margin:0">Analisis gabungan DPJP</h2>
+                        <div class="hint">Perbandingan volume RI/RJ, risiko defisit, eksposur selisih, dan temuan pada
+                            dataset terfilter.</div>
+                    </div><button class="btn secondary" id="exportDoctor">Ekspor rekap DPJP</button>
+                </div>
+                <div id="doctorBarsGlobal" class="panel barlist" style="margin-top:12px"></div>
+                <div id="doctorTable" class="tablewrap"></div>
+            </section>
+        </div>
+        <section class="panel">
+            <h2>Dasar rule dan batasan analisis</h2>
+            <div class="sourcebox">
+                <b>Rule internal yang dipertahankan dari versi sebelumnya:</b> selisih =
+                <code>TOTAL_TARIF − TARIF_RS</code>; selisih negatif ditandai sebagai indikasi defisit; audit kematian
+                RI memakai <code>DISCHARGE_STATUS = 4</code> dan <code>LOS ≤ 3 hari</code>.<br>
+                <b>Rujukan regulasi:</b> <a
+                    href="https://jdih.kemkes.go.id/documents/peraturan-menteri-kesehatan-nomor-26-tahun-2021"
+                    target="_blank" rel="noopener">Permenkes 26 Tahun 2021</a> tentang pedoman INA-CBG (status pada JDIH
+                Kemenkes: berlaku); <a href="https://peraturan.bpk.go.id/details/275518/permenkes-no-3-tahun-2023"
+                    target="_blank" rel="noopener">Permenkes 3 Tahun 2023</a> tentang standar tarif JKN (status pada
+                JDIH BPK: berlaku).<br>
+                Rule lain yang disediakan di dashboard adalah <b>rule skrining internal</b> (SEP ganda, data wajib
+                kosong, tarif nol, tanggal/LOS, kunjungan RJ pada pasien dan tanggal yang sama, serta LOS outlier),
+                bukan seluruh rule resmi BPJS atau rule grouper INA-CBG. Aplikasi tidak melakukan grouper ulang dan
+                tidak memvalidasi kode ICD secara semantik.
+            </div>
+        </section>
+        <div class="footer">Pre-Claim Analytics · Pemrosesan lokal di browser · Lindungi kerahasiaan data pasien</div>
+    </main>
+    <script>
+        (() => {
+            'use strict';
+            const $ = id => document.getElementById(id);
+            let allRows = [], loadedFiles = [], filteredRows = [], findings = [], activeTab = 'global', idCounter = 0;
+            const aliases = {
+                sep: ['SEP', 'NO_SEP', 'NOSEP', 'NOMOR_SEP', 'SEP_NUMBER', 'NOSEP_JKN'], name: ['NAMA_PASIEN', 'NAMA_PESERTA', 'NAMA', 'PASIEN'], mrn: ['NO_RM', 'NORM', 'MRN', 'NO_REKAM_MEDIS'], doctor: ['DPJP', 'NAMA_DOKTER', 'DOKTER', 'NAMA_DPJP', 'DOKTER_DPJP', 'DOKTER_PENANGGUNG_JAWAB', 'NAMA_DOKTER_PENANGGUNG_JAWAB'],
+                diag: ['DIAGLIST', 'DIAGNOSA', 'DIAGNOSIS', 'DIAGNOSA_UTAMA', 'PRIMARY_DIAGNOSIS', 'KODE_DIAGNOSA'], proc: ['PROCLIST', 'PROSEDUR', 'TINDAKAN', 'PROCEDURE_LIST'], cbg: ['INACBG', 'KODE_INACBG', 'KODE_CBG', 'CBG_CODE', 'KODE_CBG_INACBG'], desc: ['DESKRIPSI_INACBG', 'DESKRIPSI_CBG', 'CBG_DESCRIPTION'],
+                total: ['TOTAL_TARIF', 'TARIF_KLAIM', 'TOTAL_KLAIM', 'CLAIM_TARIFF', 'TARIF_INACBG', 'TARIF_CBG'], rs: ['TARIF_RS', 'TOTAL_TARIF_RS', 'BIAYA_RS', 'HOSPITAL_TARIFF'], los: ['LOS', 'LAMA_RAWAT', 'LAMA_DIRAWAT', 'LAMA_HARI_RAWAT'],
+                admission: ['ADMISSION_DATE', 'TGL_MASUK', 'TANGGAL_MASUK', 'TANGGAL_MRS', 'TGL_MRS'], discharge: ['DISCHARGE_DATE', 'TGL_KELUAR', 'TANGGAL_KELUAR', 'TANGGAL_KRS', 'TGL_KRS'], visit: ['TGL_PELAYANAN', 'TANGGAL_PELAYANAN', 'TGLSEP', 'TGL_SEP', 'TANGGAL_SEP', 'TANGGAL_KUNJUNGAN', 'TGL_KUNJUNGAN', 'SERVICE_DATE'], status: ['DISCHARGE_STATUS', 'STATUS_KELUAR', 'STATUS_PULANG'], visitType: ['JENIS_KUNJUNGAN', 'JENIS_PELAYANAN', 'POLI', 'UNIT_LAYANAN']
+            };
+            const norm = s => String(s ?? '').replace(/^\uFEFF/, '').trim().toUpperCase().replace(/[\s./-]+/g, '_').replace(/[^A-Z0-9_]/g, '');
+            function parseDelimited(text, delim) { const out = []; let row = [], cell = '', quoted = false; for (let i = 0; i < text.length; i++) { const c = text[i]; if (c === '"') { if (quoted && text[i + 1] === '"') { cell += '"'; i++ } else quoted = !quoted } else if (c === delim && !quoted) { row.push(cell); cell = '' } else if ((c === '\n' || c === '\r') && !quoted) { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); if (row.some(v => String(v).trim() !== '')) out.push(row); row = []; cell = '' } else cell += c } if (cell !== '' || row.length) { row.push(cell); if (row.some(v => String(v).trim() !== '')) out.push(row) } return out }
+            function detectDelimiter(text) { const lines = text.split(/\r?\n/).filter(x => x.trim()).slice(0, 4); let best = '\t', bestScore = -1; for (const d of ['\t', ';', ',']) { const counts = lines.map(line => { let q = false, n = 0; for (let i = 0; i < line.length; i++) { if (line[i] === '"') q = !q; else if (line[i] === d && !q) n++ } return n }); const score = counts.length ? counts.reduce((a, b) => a + b, 0) / counts.length : 0; if (score > bestScore) { bestScore = score; best = d } } return best }
+            function col(o, field) { for (const a of aliases[field] || [field]) { const k = norm(a); if (Object.prototype.hasOwnProperty.call(o, k)) return o[k] } return '' }
+            function hasCol(h, field) { return (aliases[field] || [field]).some(a => h.includes(norm(a))) }
+            function num(v) { if (v === null || v === undefined) return 0; let s = String(v).trim().replace(/[Rp\s]/gi, ''); if (!s || s === '-' || /^none$/i.test(s)) return 0; if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, ''); else if (s.includes(',') && !s.includes('.')) s = s.replace(',', '.'); const n = Number(s.replace(/,/g, '')); return Number.isFinite(n) ? n : 0 }
+            function money(n) { return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0) } function fmt(n) { return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(n || 0) }
+            function dateParse(v) { let s = String(v ?? '').trim(); if (!s) return null; let m = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/); if (m) { let a = +m[1], b = +m[2], y = +m[3]; if (a > 12) return new Date(y, b - 1, a); if (b > 12) return new Date(y, a - 1, b); return new Date(y, b - 1, a) } m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return new Date(+m[1], +m[2] - 1, +m[3]); return null }
+            function iso(d) { return d && !isNaN(d) ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '' }
+            function safe(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
+            function classify(headers, fileName) { const n = String(fileName).toLowerCase(); if (/rawat.?jalan|rajal|outpatient|(^|[^a-z])rj([^a-z]|$)/.test(n)) return 'RJ'; if (/rawat.?inap|ranap|inpatient|(^|[^a-z])ri([^a-z]|$)/.test(n)) return 'RI'; if (hasCol(headers, 'admission') || hasCol(headers, 'discharge') || hasCol(headers, 'los')) return 'RI'; if (hasCol(headers, 'visit') || hasCol(headers, 'visitType')) return 'RJ'; return 'UMUM' }
+            function enrich(o, file) { const totalRaw = col(o, 'total'), rsRaw = col(o, 'rs'), losRaw = col(o, 'los'); const ad = dateParse(col(o, 'admission')), dis = dateParse(col(o, 'discharge')), visit = dateParse(col(o, 'visit')); const total = num(totalRaw), rs = num(rsRaw), los = num(losRaw); const dx = String(col(o, 'diag') || '').trim(), sep = String(col(o, 'sep') || '').trim(); const service = file.service; const d = service === 'RI' ? dis : visit; const status = String(col(o, 'status') || '').trim(); return { ...o, _fileId: file.id, _source: file.name, _service: service, _sep: sep, _sepKey: sep.replace(/\s/g, '').toUpperCase(), _name: String(col(o, 'name') || '—').trim(), _mrn: String(col(o, 'mrn') || '').trim(), _doctor: String(col(o, 'doctor') || '(DPJP tidak tercantum)').trim(), _diag: dx || '—', _proc: String(col(o, 'proc') || '').trim(), _cbg: String(col(o, 'cbg') || '').trim(), _desc: String(col(o, 'desc') || '').trim(), _total: total, _rs: rs, _hasTotal: String(totalRaw ?? '').trim() !== '', _hasRs: String(rsRaw ?? '').trim() !== '', _gap: total - rs, _gapValid: String(totalRaw ?? '').trim() !== '' && String(rsRaw ?? '').trim() !== '', _los: los, _hasLos: String(losRaw ?? '').trim() !== '', _ad: ad, _dis: dis, _visit: visit, _date: d, _dateISO: iso(d), _status: status, _search: [sep, col(o, 'name'), col(o, 'mrn'), col(o, 'doctor'), dx, col(o, 'cbg'), col(o, 'desc'), col(o, 'proc'), file.name].join(' ').toLowerCase() } }
+            function fileRows(file) { return allRows.filter(r => r._fileId === file.id) }
+            function rowFingerprint(r) { const keys = Object.keys(r).filter(k => !k.startsWith('_')).sort(); return JSON.stringify(keys.map(k => [k, String(r[k] ?? '').trim()])); }
+            function updateFileService(id, value) { const f = loadedFiles.find(x => x.id === id); if (!f) return; f.service = value === 'AUTO' ? f.detected : value; fileRows(f).forEach(r => { r._service = f.service; r._date = f.service === 'RI' ? r._dis : r._visit; r._dateISO = iso(r._date) }); renderAll() }
+            function renderFiles() { const box = $('fileList'); if (!loadedFiles.length) { box.innerHTML = ''; return } box.innerHTML = loadedFiles.map(f => `<div class="fileitem"><div><div class="filetitle">${safe(f.name)}</div><div class="filemeta">${fmt(f.rows)} baris · ${safe(f.delimiterName)} · ${safe(f.note || '')}</div></div><select aria-label="Jenis layanan ${safe(f.name)}" data-file-type="${f.id}"><option value="AUTO" ${f.manual ? '' : 'selected'}>Auto: ${safe(f.detectedLabel)}</option><option value="RI" ${f.service === 'RI' ? 'selected' : ''}>Rawat Inap</option><option value="RJ" ${f.service === 'RJ' ? 'selected' : ''}>Rawat Jalan</option><option value="UMUM" ${f.service === 'UMUM' ? 'selected' : ''}>Belum terklasifikasi</option></select><span class="tag ${f.service === 'RI' ? 'ri' : f.service === 'RJ' ? 'rj' : 'mix'}">${f.service === 'RI' ? 'RI' : f.service === 'RJ' ? 'RJ' : 'UMUM'}</span><button class="btn danger" data-remove-file="${f.id}">Hapus</button></div>`).join(''); box.querySelectorAll('[data-file-type]').forEach(el => el.addEventListener('change', () => { const f = loadedFiles.find(x => x.id === Number(el.dataset.fileType)); if (f) f.manual = el.value !== 'AUTO'; updateFileService(Number(el.dataset.fileType), el.value) })); box.querySelectorAll('[data-remove-file]').forEach(el => el.addEventListener('click', () => removeFile(Number(el.dataset.removeFile)))) }
+            function refreshDoctorFilter() { const val = $('doctorFilter').value; const docs = [...new Set(allRows.map(r => r._doctor).filter(x => x && x !== '(DPJP tidak tercantum)'))].sort((a, b) => a.localeCompare(b, 'id')); $('doctorFilter').innerHTML = '<option value="">Semua DPJP</option>' + docs.map(d => `<option value="${safe(d)}">${safe(d)}</option>`).join(''); $('doctorFilter').value = docs.includes(val) ? val : '' }
+            function addFileRows(text, name) { const matrix = parseDelimited(text, detectDelimiter(text)); if (matrix.length < 2) throw new Error('File kosong atau tidak memiliki baris data.'); const headers = matrix[0].map(norm); if (headers.filter(Boolean).length < 2) throw new Error('Header kolom tidak terbaca.'); const missing = ['sep', 'doctor', 'total', 'rs'].filter(k => !hasCol(headers, k)); if (missing.length) throw new Error('Kolom utama tidak ditemukan: ' + missing.map(k => aliases[k][0]).join(', ')); const id = ++idCounter; const detected = classify(headers, name); const file = { id, name, rows: 0, detected, detectedLabel: detected === 'RI' ? 'Rawat Inap' : detected === 'RJ' ? 'Rawat Jalan' : 'Belum terklasifikasi', service: detected, manual: false, delimiter: detectDelimiter(text), delimiterName: detectDelimiter(text) === '\t' ? 'TAB' : detectDelimiter(text), note: '', headers, duplicateRows: 0 }; const parsed = []; for (const arr of matrix.slice(1)) { if (!arr.some(v => String(v).trim() !== '')) continue; const o = {}; headers.forEach((h, i) => { if (h) o[h] = arr[i] ?? '' }); parsed.push(enrich(o, file)) } if (!parsed.length) throw new Error('Header terbaca, tetapi tidak ada baris klaim.'); const seen = new Set(allRows.map(rowFingerprint)); const rows = []; for (const r of parsed) { const fp = rowFingerprint(r); if (seen.has(fp)) { file.duplicateRows++; continue } seen.add(fp); rows.push(r) } file.rows = rows.length; file.note = file.duplicateRows ? `${file.duplicateRows} baris identik dilewati` : ''; loadedFiles.push(file); allRows.push(...rows); return rows.length }
+            function removeFile(id) { allRows = allRows.filter(r => r._fileId !== id); loadedFiles = loadedFiles.filter(f => f.id !== id); renderAll() }
+            function resetAll() { allRows = []; loadedFiles = []; findings = []; $('fileInput').value = ''; $('app').classList.add('hidden'); $('loadStatus').textContent = 'Data dihapus dari memori halaman.'; renderFiles() }
+            function filtered() { const from = $('fromDate').value, to = $('toDate').value, svc = $('serviceFilter').value, doc = $('doctorFilter').value, term = $('search').value.trim().toLowerCase(); return allRows.filter(r => (svc === 'ALL' || r._service === svc) && (!doc || r._doctor === doc) && (!term || r._search.includes(term)) && (!from || !!r._dateISO && r._dateISO >= from) && (!to || !!r._dateISO && r._dateISO <= to)) }
+            function duplicateSet(rows) { const m = new Map(); rows.forEach(r => { if (r._sepKey) { if (!m.has(r._sepKey)) m.set(r._sepKey, []); m.get(r._sepKey).push(r) } }); return new Map([...m].filter(([, v]) => v.length > 1)) }
+            function buildFindings(scopeRows) {
+                const allDup = duplicateSet(allRows); const threshold = Math.max(0, num($('threshold').value)), losLimit = Math.max(1, num($('losThreshold').value)); const rjGroups = new Map(); allRows.filter(r => r._service === 'RJ' && r._mrn && r._dateISO).forEach(r => { const k = [r._mrn.replace(/\s/g, '').toUpperCase(), r._dateISO].join('|'); if (!rjGroups.has(k)) rjGroups.set(k, []); rjGroups.get(k).push(r) }); const result = []; scopeRows.forEach(r => {
+                    const add = (code, title, priority, detail) => result.push({ row: r, code, title, priority, detail }); if (!r._sep) add('MISSING_SEP', 'Nomor SEP kosong', 'TINGGI', 'SEP tidak ditemukan pada baris klaim.'); if (r._sepKey && allDup.has(r._sepKey)) add('DUPLICATE_SEP', 'SEP muncul lebih dari satu kali', 'KRITIS', `${allDup.get(r._sepKey).length} baris menggunakan SEP yang sama pada dataset yang diunggah.`); if (!r._doctor || r._doctor === '(DPJP tidak tercantum)') add('MISSING_DPJP', 'DPJP tidak tercantum', 'SEDANG', 'Periksa identitas dokter penanggung jawab pada data sumber.'); if (!r._diag || r._diag === '—') add('MISSING_DIAG', 'Diagnosis tidak tercantum', 'TINGGI', 'DIAGLIST/DIAGNOSA kosong; verifikasi kelengkapan diagnosis dan resume medis.'); if (!r._cbg) add('MISSING_CBG', 'Kode INA-CBG kosong', 'TINGGI', 'Kode hasil grouping tidak ditemukan pada baris klaim.'); if (!r._hasTotal || r._total === 0) add('ZERO_CLAIM', 'TOTAL_TARIF kosong atau nol', 'TINGGI', 'Periksa hasil grouping, kolom tarif, dan ekspor data.'); if (!r._hasRs) add('MISSING_RS_TARIFF', 'TARIF_RS kosong', 'SEDANG', 'Perbandingan tarif klaim dengan biaya RS belum dapat dihitung.'); if (r._gapValid && r._gap < 0) add('NEGATIVE_GAP', `Selisih negatif ${money(-r._gap)}`, (-r._gap >= threshold) ? 'TINGGI' : 'SEDANG', `TOTAL_TARIF − TARIF_RS = ${money(r._gap)}. Indikasi defisit; bukan bukti undercoding.`); if (r._service === 'RI') { if (r._status === '4' && r._hasLos && r._los <= 3) add('DEATH_LOS_3', 'Meninggal dengan LOS ≤ 3 hari', 'KRITIS', `DISCHARGE_STATUS = 4 dan LOS ${fmt(r._los)} hari. Perlu telaah klinis dan kelengkapan dokumentasi.`); if (!r._hasLos) add('MISSING_LOS', 'LOS tidak tersedia', 'SEDANG', 'Kolom LOS kosong; periksa tanggal masuk dan keluar.'); else if (r._los <= 0) add('INVALID_LOS', 'LOS nol atau negatif', 'TINGGI', `Nilai LOS tercatat ${fmt(r._los)} hari.`); if (r._hasLos && r._los >= losLimit) add('LONG_LOS', 'LOS di atas ambang internal', 'INFORMASI', `LOS ${fmt(r._los)} hari (ambang internal ${fmt(losLimit)} hari). Bukan batas resmi BPJS.`); if (!r._ad || !r._dis) add('INCOMPLETE_STAY_DATE', 'Tanggal masuk/keluar tidak lengkap', 'SEDANG', 'Periksa ADMISSION_DATE dan DISCHARGE_DATE.'); else if (r._dis < r._ad) add('INVALID_STAY_DATE', 'Tanggal keluar lebih awal dari tanggal masuk', 'TINGGI', 'Urutan tanggal rawat inap perlu dikonfirmasi.') }
+                    if (r._service === 'RJ') { if (!r._dateISO) add('MISSING_VISIT_DATE', 'Tanggal pelayanan RJ kosong', 'SEDANG', 'Tanggal pelayanan/TGLSEP tidak ditemukan.'); if (r._mrn && r._dateISO) { const g = rjGroups.get([r._mrn.replace(/\s/g, '').toUpperCase(), r._dateISO].join('|')) || []; const seps = new Set(g.map(x => x._sepKey).filter(Boolean)); if (g.length > 1 && seps.size > 1) add('RJ_SAME_DAY', 'Pasien memiliki beberapa SEP pada tanggal yang sama', 'SEDANG', `${g.length} baris pada NO_RM dan tanggal yang sama; verifikasi jenis kunjungan, poli, dan episode layanan.`) } }
+                }); return result
+            }
+            function summarize(rows) { const valid = rows.filter(r => r._gapValid), gap = valid.reduce((s, r) => s + r._gap, 0), claim = rows.filter(r => r._hasTotal).reduce((s, r) => s + r._total, 0), rs = rows.filter(r => r._hasRs).reduce((s, r) => s + r._rs, 0), def = valid.filter(r => r._gap < 0); return { n: rows.length, claim, rs, gap, def, defAbs: def.reduce((s, r) => s - r._gap, 0), find: findings.filter(f => rows.includes(f.row)) } }
+            function tableRows(rows, limit = 150) { if (!rows.length) return '<div class="empty">Tidak ada data pada filter ini.</div>'; const arr = rows.slice(0, limit); let h = '<table><thead><tr><th>No</th><th>Layanan</th><th>SEP</th><th>Pasien</th><th>No. RM</th><th>DPJP</th><th>Tanggal</th><th>LOS</th><th>Diagnosis</th><th>INA-CBG</th><th class="num">TOTAL_TARIF</th><th class="num">TARIF_RS</th><th class="num">Selisih</th><th>Sumber</th></tr></thead><tbody>'; arr.forEach((r, i) => { h += `<tr><td>${i + 1}</td><td><span class="tag ${r._service === 'RI' ? 'ri' : r._service === 'RJ' ? 'rj' : 'mix'}">${r._service}</span></td><td>${safe(r._sep || '—')}</td><td>${safe(r._name)}</td><td>${safe(r._mrn || '—')}</td><td>${safe(r._doctor)}</td><td>${safe(r._dateISO || '—')}</td><td>${r._hasLos ? fmt(r._los) : '—'}</td><td title="${safe(r._diag)}">${safe(r._diag.length > 35 ? r._diag.slice(0, 35) + '…' : r._diag)}</td><td title="${safe(r._desc)}">${safe(r._cbg || '—')}</td><td class="num">${r._hasTotal ? money(r._total) : '—'}</td><td class="num">${r._hasRs ? money(r._rs) : '—'}</td><td class="num"><b style="color:${r._gapValid && r._gap < 0 ? 'var(--red)' : 'var(--green)'}">${r._gapValid ? money(r._gap) : '—'}</b></td><td>${safe(r._source)}</td></tr>` }); h += '</tbody></table>'; if (rows.length > limit) h += `<div class="hint" style="padding:7px 10px">Menampilkan ${fmt(limit)} dari ${fmt(rows.length)} baris. Ekspor untuk mengambil seluruh hasil.</div>`; return h }
+            function findingTable(list) { if (!list.length) return '<div class="empty">Tidak ada temuan untuk filter ini.</div>'; let h = '<table><thead><tr><th>No</th><th>Prioritas</th><th>Jenis</th><th>Rule</th><th>SEP</th><th>Pasien</th><th>DPJP</th><th>Tanggal</th><th>Detail</th><th>Sumber</th></tr></thead><tbody>'; list.slice(0, 500).forEach((f, i) => { const r = f.row; h += `<tr><td>${i + 1}</td><td><span class="pill ${f.priority === 'KRITIS' ? 'critical' : f.priority === 'TINGGI' ? 'warning' : f.priority === 'SEDANG' ? 'info' : 'good'}">${f.priority}</span></td><td>${r._service}</td><td><b>${safe(f.title)}</b></td><td>${safe(r._sep || '—')}</td><td>${safe(r._name)}</td><td>${safe(r._doctor)}</td><td>${safe(r._dateISO || '—')}</td><td style="white-space:normal;min-width:240px;max-width:360px">${safe(f.detail)}</td><td>${safe(r._source)}</td></tr>` }); h += '</tbody></table>'; if (list.length > 500) h += `<div class="hint" style="padding:7px 10px">Menampilkan 500 dari ${fmt(list.length)} temuan. Ekspor untuk mengambil seluruhnya.</div>`; return h }
+            function bars(el, items, color = '') { if (!items.length) { $(el).innerHTML = '<div class="empty">Belum ada data.</div>'; return } const max = Math.max(1, ...items.map(x => x.value)); $(el).innerHTML = items.map(x => `<div class="barrow"><div class="barlabel" title="${safe(x.label)}">${safe(x.label)}</div><div class="barbg"><div class="bar ${color || x.color || ''}" style="width:${Math.max(1, x.value / max * 100)}%"></div></div><div class="barval">${safe(x.display ?? fmt(x.value))}</div></div>`).join('') }
+            function groupBy(rows, keyFn) { const m = new Map(); rows.forEach(r => { const k = keyFn(r) || 'Tidak diketahui'; m.set(k, (m.get(k) || 0) + 1) }); return [...m].sort((a, b) => b[1] - a[1]) }
+            function renderGlobal(rows) {
+                const s = summarize(rows), ri = rows.filter(r => r._service === 'RI'), rj = rows.filter(r => r._service === 'RJ'), sr = summarize(ri), sj = summarize(rj); $('gCases').textContent = fmt(rows.length); $('gSplit').textContent = `RI ${fmt(ri.length)} · RJ ${fmt(rj.length)} · Umum ${fmt(rows.length - ri.length - rj.length)}`; $('gClaim').textContent = money(s.claim); $('gRs').textContent = money(s.rs); $('gGap').textContent = money(s.gap); $('gDeficit').textContent = fmt(s.def.length); $('gDefPct').textContent = `${validPct(s.def.length, rows.filter(r => r._gapValid).length)}% dari episode bertarif`; $('gAlerts').textContent = fmt(s.find.length);
+                const cmp = [{ label: 'Episode RI', value: ri.length, display: fmt(ri.length), color: '' }, { label: 'Episode RJ', value: rj.length, display: fmt(rj.length), color: 'rj' }]; bars('serviceCompare', cmp);
+                $('serviceComparisonTable').innerHTML = `<table><thead><tr><th>Layanan</th><th class="num">Episode</th><th class="num">Total klaim</th><th class="num">Rata-rata klaim</th><th class="num">Tarif RS</th><th class="num">Selisih</th><th class="num">Defisit</th><th class="num">% defisit</th></tr></thead><tbody><tr><td><span class="tag ri">RI</span> Rawat Inap</td><td class="num">${fmt(ri.length)}</td><td class="num">${money(sr.claim)}</td><td class="num">${money(ri.length ? sr.claim / ri.length : 0)}</td><td class="num">${money(sr.rs)}</td><td class="num">${money(sr.gap)}</td><td class="num">${fmt(sr.def.length)}</td><td class="num">${validPct(sr.def.length, ri.filter(r => r._gapValid).length)}%</td></tr><tr><td><span class="tag rj">RJ</span> Rawat Jalan</td><td class="num">${fmt(rj.length)}</td><td class="num">${money(sj.claim)}</td><td class="num">${money(rj.length ? sj.claim / rj.length : 0)}</td><td class="num">${money(sj.rs)}</td><td class="num">${money(sj.gap)}</td><td class="num">${fmt(sj.def.length)}</td><td class="num">${validPct(sj.def.length, rj.filter(r => r._gapValid).length)}%</td></tr></tbody></table>`;
+                const rules = groupBy(s.find, f => f.title).slice(0, 7).map(([label, value]) => ({ label, value, display: fmt(value), color: 'alert' })); bars('globalRuleBars', rules);
+                const priority = new Map(); s.find.forEach(f => { if (!priority.has(f.row)) priority.set(f.row, []); priority.get(f.row).push(f) }); const ranked = rows.map(r => ({ r, alerts: priority.get(r) || [] })).sort((a, b) => { const weight = x => x.alerts.reduce((s, f) => s + ({ KRITIS: 5, TINGGI: 3, SEDANG: 2, INFORMASI: 1 }[f.priority] || 0), 0); return weight(b) - weight(a) || (a.r._gap - b.r._gap) }).slice(0, 25); $('allClaimsTable').innerHTML = tableRows(rows, 150); $('priorityTable').innerHTML = ranked.length ? `<table><thead><tr><th>No</th><th>Layanan</th><th>SEP</th><th>Pasien</th><th>DPJP</th><th>Tanggal</th><th class="num">Selisih</th><th>Jumlah temuan</th><th>Ringkasan rule</th></tr></thead><tbody>${ranked.map((x, i) => `<tr><td>${i + 1}</td><td>${x.r._service}</td><td>${safe(x.r._sep || '—')}</td><td>${safe(x.r._name)}</td><td>${safe(x.r._doctor)}</td><td>${safe(x.r._dateISO || '—')}</td><td class="num">${x.r._gapValid ? money(x.r._gap) : '—'}</td><td><b>${x.alerts.length}</b></td><td>${safe([...new Set(x.alerts.map(f => f.title))].join('; ') || 'Tidak ada rule terpicu')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Belum ada data.</div>'
+            }
+            function validPct(a, b) { return b ? fmt(a / b * 100) : '0' }
+            function renderRI(rows) { const a = rows.filter(r => r._service === 'RI'), s = summarize(a), death = a.filter(r => r._status === '4' && r._hasLos && r._los <= 3), longest = [...a].filter(r => r._hasLos).sort((x, y) => y._los - x._los)[0]; $('riCases').textContent = fmt(a.length); $('riClaim').textContent = money(s.claim); $('riGap').textContent = money(s.gap); $('riDef').textContent = fmt(s.def.length); $('riDeath').textContent = fmt(death.length); $('riLos').textContent = longest ? fmt(longest._los) + ' hari' : '—'; $('riLosDoc').textContent = 'DPJP: ' + (longest ? longest._doctor : '—'); const docs = new Map(); a.forEach(r => { const x = docs.get(r._doctor) || { max: 0, count: 0 }; x.max = Math.max(x.max, r._hasLos ? r._los : 0); x.count++; docs.set(r._doctor, x) }); bars('riDoctorBars', [...docs].sort((x, y) => y[1].max - x[1].max).slice(0, 12).map(([label, v]) => ({ label, value: v.max, display: `${fmt(v.max)} hari · ${v.count} kasus` }))); $('riDeathTable').innerHTML = tableRows(death.sort((x, y) => x._los - y._los), 80); $('riDefTable').innerHTML = tableRows(s.def.sort((x, y) => x._gap - y._gap), 100) }
+            function renderRJ(rows) { const a = rows.filter(r => r._service === 'RJ'), s = summarize(a), dups = duplicateSet(allRows); const dupRows = a.filter(r => r._sepKey && dups.has(r._sepKey)); $('rjCases').textContent = fmt(a.length); $('rjClaim').textContent = money(s.claim); $('rjGap').textContent = money(s.gap); $('rjDef').textContent = fmt(s.def.length); $('rjDup').textContent = fmt(dupRows.length); const top = groupBy(a, r => r._doctor)[0]; $('rjTopDoc').textContent = top ? top[0] : '—'; $('rjTopDocCount').textContent = top ? fmt(top[1]) + ' kunjungan' : '0 kunjungan'; bars('rjDoctorBars', groupBy(a, r => r._doctor).slice(0, 12).map(([label, value]) => ({ label, value, display: fmt(value) })), 'rj'); bars('rjDiagBars', groupBy(a, r => r._diag === '—' ? 'Diagnosis tidak tercantum' : r._diag.split(/[;|,]/)[0].trim()).slice(0, 12).map(([label, value]) => ({ label, value, display: fmt(value) }))); $('rjDefTable').innerHTML = tableRows(s.def.sort((x, y) => x._gap - y._gap), 100) }
+            function renderFindings(rows) { findings = buildFindings(rows); const severity = $('severityFilter').value, rule = $('ruleFilter').value; const unique = [...new Set(findings.map(f => f.code))]; const prev = rule; $('ruleFilter').innerHTML = '<option value="ALL">Semua rule</option>' + unique.map(code => { const f = findings.find(x => x.code === code); return `<option value="${code}">${safe(f.title)}</option>` }).join(''); if (unique.includes(prev)) $('ruleFilter').value = prev; const countBy = new Map(); findings.forEach(f => countBy.set(f.code, (countBy.get(f.code) || 0) + 1)); $('ruleCards').innerHTML = [...countBy].sort((a, b) => b[1] - a[1]).map(([code, count]) => { const f = findings.find(x => x.code === code); return `<div class="rulecard"><div class="rulecount">${count}</div><div class="rulebody"><b>${safe(f.title)}</b><div>${f.priority} · ${safe(f.detail)}</div></div></div>` }).join('') || '<div class="empty">Belum ada rule yang terpicu.</div>'; const shown = findings.filter(f => (severity === 'ALL' || f.priority === severity) && (rule === 'ALL' || f.code === rule)).sort((a, b) => ({ KRITIS: 0, TINGGI: 1, SEDANG: 2, INFORMASI: 3 }[a.priority] - ({ KRITIS: 0, TINGGI: 1, SEDANG: 2, INFORMASI: 3 }[b.priority]))); $('findingCount').textContent = `${fmt(shown.length)} temuan ditampilkan dari ${fmt(findings.length)} total temuan pada data terfilter.`; $('findingsTable').innerHTML = findingTable(shown) }
+            function renderDoctors(rows) { const docs = new Map(); rows.forEach(r => { const d = docs.get(r._doctor) || { ri: 0, rj: 0, count: 0, claim: 0, rs: 0, gap: 0, def: 0, los: 0, losN: 0, alerts: 0 }; d.count++; if (r._service === 'RI') { d.ri++; if (r._hasLos) { d.los += r._los; d.losN++ } } if (r._service === 'RJ') d.rj++; if (r._hasTotal) d.claim += r._total; if (r._hasRs) d.rs += r._rs; if (r._gapValid) { d.gap += r._gap; if (r._gap < 0) d.def++ } docs.set(r._doctor, d) }); findings.filter(f => rows.includes(f.row)).forEach(f => { const d = docs.get(f.row._doctor); if (d) d.alerts++ }); const entries = [...docs].sort((a, b) => b[1].count - a[1].count); bars('doctorBarsGlobal', entries.slice(0, 15).map(([label, v]) => ({ label, value: v.count, display: `${v.count} episode` }))); $('doctorTable').innerHTML = entries.length ? `<table><thead><tr><th>DPJP</th><th class="num">Total episode</th><th class="num">RI</th><th class="num">RJ</th><th class="num">Total klaim</th><th class="num">Rata-rata klaim</th><th class="num">Tarif RS</th><th class="num">Selisih</th><th class="num">Kasus defisit</th><th class="num">Rata-rata LOS RI</th><th class="num">Temuan</th></tr></thead><tbody>${entries.map(([name, d]) => `<tr><td>${safe(name)}</td><td class="num">${d.count}</td><td class="num">${d.ri}</td><td class="num">${d.rj}</td><td class="num">${money(d.claim)}</td><td class="num">${money(d.rs)}</td><td class="num">${money(d.gap)}</td><td class="num">${d.def}</td><td class="num">${d.losN ? fmt(d.los / d.losN) : '—'}</td><td class="num">${d.alerts}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Belum ada data.</div>' }
+            function renderAll() {
+                renderFiles(); if (!allRows.length) { $('app').classList.add('hidden'); $('loadStatus').textContent = 'Belum ada file yang dimuat.'; return } $('app').classList.remove('hidden'); refreshDoctorFilter(); const rows = filtered(); filteredRows = rows; $('datasetInfo').textContent = `${fmt(allRows.length)} episode · ${loadedFiles.length} file`; $('loadStatus').textContent = `${loadedFiles.length} file dimuat · ${fmt(allRows.length)} baris klaim unik · ${fmt(loadedFiles.filter(f => f.service === 'RI').length)} file RI · ${fmt(loadedFiles.filter(f => f.service === 'RJ').length)} file RJ`;
+                // Generate findings once before dependent views.
+                findings = buildFindings(rows); renderGlobal(rows); renderRI(rows); renderRJ(rows); renderFindings(rows); renderDoctors(rows)
+            }
+            function exportCsv(filename, headers, rows) { const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'; const text = '\uFEFF' + [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\r\n'); const blob = new Blob([text], { type: 'text/csv;charset=utf-8;' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000) }
+            const exportCols = ['JENIS_LAYANAN', 'SEP', 'NAMA_PASIEN', 'NO_RM', 'DPJP', 'TANGGAL_ANALISIS', 'ADMISSION_DATE', 'DISCHARGE_DATE', 'TGL_PELAYANAN', 'LOS', 'DISCHARGE_STATUS', 'DIAGLIST', 'PROCLIST', 'KODE_INACBG', 'TOTAL_TARIF', 'TARIF_RS', 'SELISIH_TOTAL_TARIF_MINUS_TARIF_RS', 'SUMBER_FILE']; function exportRows(rows, name) { exportCsv(name, exportCols, rows.map(r => [r._service, r._sep, r._name, r._mrn, r._doctor, r._dateISO, r._ad ? iso(r._ad) : '', r._dis ? iso(r._dis) : '', r._visit ? iso(r._visit) : '', r._hasLos ? r._los : '', r._status, r._diag, r._proc, r._cbg, r._hasTotal ? r._total : '', r._hasRs ? r._rs : '', r._gapValid ? r._gap : '', r._source])) }
+            function exportFindingRows(list) { exportCsv('temuan_audit_pre_klaim.csv', ['PRIORITAS', 'RULE', 'JENIS_LAYANAN', 'SEP', 'NAMA_PASIEN', 'NO_RM', 'DPJP', 'TANGGAL', 'DETAIL', 'SUMBER_FILE'], list.map(f => [f.priority, f.title, f.row._service, f.row._sep, f.row._name, f.row._mrn, f.row._doctor, f.row._dateISO, f.detail, f.row._source])) }
+            $('fileInput').addEventListener('change', async e => { const picked = [...e.target.files || []]; if (!picked.length) return; let ok = 0, fail = []; for (const f of picked) { try { const text = await f.text(); const added = addFileRows(text, f.name); ok += added } catch (err) { fail.push(`${f.name}: ${err.message}`) } } e.target.value = ''; renderAll(); const skipped = loadedFiles.reduce((n, f) => n + f.duplicateRows, 0); $('loadStatus').textContent = `Berhasil memuat ${ok.toLocaleString('id-ID')} baris unik dari ${picked.length - fail.length} file. ${skipped.toLocaleString('id-ID')} baris identik dilewati.${fail.length ? ' Gagal: ' + fail.join(' | ') : ''}` });
+            $('clearBtn').onclick = resetAll; $('applyBtn').onclick = renderAll; $('resetBtn').onclick = () => { $('fromDate').value = ''; $('toDate').value = ''; $('serviceFilter').value = 'ALL'; $('doctorFilter').value = ''; $('search').value = ''; renderAll() }; $('search').addEventListener('input', renderAll); $('threshold').addEventListener('change', renderAll); $('losThreshold').addEventListener('change', renderAll); $('applyRules').onclick = renderAll; $('severityFilter').addEventListener('change', () => renderFindings(filteredRows)); $('ruleFilter').addEventListener('change', () => renderFindings(filteredRows));
+            document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { activeTab = b.dataset.tab; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b)); document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + activeTab)) }));
+            $('exportGlobal').onclick = () => exportRows(filteredRows, 'hasil_analisis_global_pre_klaim.csv'); $('exportRi').onclick = () => exportRows(filteredRows.filter(r => r._service === 'RI'), 'hasil_analisis_rawat_inap.csv'); $('exportRj').onclick = () => exportRows(filteredRows.filter(r => r._service === 'RJ'), 'hasil_analisis_rawat_jalan.csv'); $('exportFindings').onclick = () => exportFindingRows(findings.filter(f => ($('severityFilter').value === 'ALL' || f.priority === $('severityFilter').value) && ($('ruleFilter').value === 'ALL' || f.code === $('ruleFilter').value))); $('exportDoctor').onclick = () => { const docs = new Map(); filteredRows.forEach(r => { let d = docs.get(r._doctor) || { ri: 0, rj: 0, count: 0, claim: 0, rs: 0, gap: 0, def: 0 }; d.count++; if (r._service === 'RI') d.ri++; if (r._service === 'RJ') d.rj++; d.claim += r._hasTotal ? r._total : 0; d.rs += r._hasRs ? r._rs : 0; if (r._gapValid) { d.gap += r._gap; if (r._gap < 0) d.def++ } docs.set(r._doctor, d) }); exportCsv('rekap_analisis_dpjp.csv', ['DPJP', 'TOTAL_EPISODE', 'RI', 'RJ', 'TOTAL_TARIF', 'TARIF_RS', 'SELISIH', 'KASUS_DEFISIT'], [...docs].map(([n, d]) => [n, d.count, d.ri, d.rj, d.claim, d.rs, d.gap, d.def])) };
+        })();
+    </script>
+</body>
+
+</html>

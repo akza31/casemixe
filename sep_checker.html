@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>SEP Claim File Checker — DragonFlash Hospital Tools</title>
+    <style>
+        :root {
+            --navy: #123047;
+            --teal: #087e78;
+            --line: #dce7eb;
+            --bg: #f4f8fa;
+            --muted: #657987
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            font: 14px/1.5 system-ui, Segoe UI, Arial;
+            color: #193548
+        }
+
+        .wrap {
+            max-width: 1450px;
+            margin: auto;
+            padding: 26px
+        }
+
+        .hero {
+            padding: 26px 30px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #123047, #087e78);
+            color: white
+        }
+
+        h1 {
+            margin: 4px 0;
+            font-size: 28px
+        }
+
+        .hero p {
+            margin: 6px 0 0;
+            opacity: .92
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .14em;
+            opacity: .8
+        }
+
+        .cards,
+        .inputs,
+        .toolbar {
+            display: grid;
+            gap: 14px
+        }
+
+        .cards {
+            grid-template-columns: repeat(5, 1fr);
+            margin: 16px 0
+        }
+
+        .inputs {
+            grid-template-columns: repeat(3, minmax(0, 1fr))
+        }
+
+        .card,
+        .panel {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 17px;
+            box-shadow: 0 3px 14px #1230470b
+        }
+
+        .metric {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .value {
+            font-size: 25px;
+            font-weight: 750;
+            color: var(--navy);
+            margin-top: 4px
+        }
+
+        .drop {
+            border: 1.5px dashed #9bbfc0;
+            border-radius: 12px;
+            background: #f3fbf9;
+            padding: 14px
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            color: var(--navy)
+        }
+
+        input[type=file] {
+            display: block;
+            width: 100%;
+            margin-top: 9px
+        }
+
+        input[type=text],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            margin-top: 6px;
+            background: white
+        }
+
+        button {
+            border: 0;
+            border-radius: 9px;
+            padding: 10px 14px;
+            background: var(--teal);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        button.secondary {
+            background: #edf3f5;
+            color: var(--navy)
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed
+        }
+
+        .note,
+        .status {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 8px
+        }
+
+        .status {
+            padding: 12px;
+            background: #edf5f6;
+            border-radius: 9px;
+            margin: 14px 0
+        }
+
+        .toolbar {
+            grid-template-columns: 1.5fr 1fr 1fr auto;
+            align-items: end;
+            margin: 16px 0
+        }
+
+        .table-wrap {
+            overflow: auto;
+            max-height: 650px;
+            border: 1px solid var(--line);
+            border-radius: 10px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+            background: white
+        }
+
+        th,
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #edf1f3;
+            text-align: left;
+            white-space: nowrap
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            background: #eaf5f4;
+            color: var(--navy);
+            z-index: 1
+        }
+
+        .pill {
+            border-radius: 99px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 800
+        }
+
+        .ok {
+            background: #def5e8;
+            color: #176b43
+        }
+
+        .warn {
+            background: #fff2d5;
+            color: #956000
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 28px
+        }
+
+        .pager {display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+        .open-file {display:inline-block;margin:2px 4px 2px 0;padding:5px 8px;border-radius:7px;background:#e7f4ff;color:#12466b;text-decoration:none;font-weight:700;font-size:11px;border:1px solid #c6e3f7}
+        .money {font-variant-numeric:tabular-nums;text-align:right}
+        .tariff-head {white-space:normal;min-width:115px}
+        .footer {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 14px 2px
+        }
+
+        @media(max-width:900px) {
+
+            .inputs,
+            .cards {
+                grid-template-columns: repeat(3, 1fr)
+            }
+
+            .toolbar {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media(max-width:600px) {
+            .wrap {
+                padding: 12px
+            }
+
+            .inputs,
+            .cards,
+            .toolbar {
+                grid-template-columns: 1fr
+            }
+
+            .hero {
+                padding: 20px
+            }
+
+            h1 {
+                font-size: 23px
+            }
+        }
+    
+.modal-backdrop-custom{position:fixed;inset:0;z-index:9999;background:rgba(7,18,38,.72);display:none;align-items:center;justify-content:center;padding:2vh 2vw}
+.modal-backdrop-custom.show{display:flex}.file-viewer-dialog{width:min(1200px,98vw);height:min(92vh,900px);background:#fff;border-radius:16px;box-shadow:0 25px 80px #0005;display:flex;flex-direction:column;overflow:hidden}
+.file-viewer-header{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #dce3ec;background:#f8fafc;flex-wrap:wrap}
+.file-viewer-heading{display:flex;flex-direction:column;gap:3px;min-width:180px}.file-viewer-heading strong{font-size:15px;color:#142b49}.file-viewer-heading small{font-size:12px;color:#5b6b80;overflow-wrap:anywhere}
+.file-viewer-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.file-viewer-content{flex:1;min-height:0;background:#e9eef5;overflow:auto;display:flex;align-items:stretch;justify-content:stretch}
+.file-viewer-content iframe{width:100%;height:100%;border:0;background:#fff}.file-viewer-content img{display:block;max-width:100%;max-height:100%;object-fit:contain;margin:auto}
+.file-viewer-content video,.file-viewer-content audio{width:min(100%,1000px);margin:auto}.file-viewer-placeholder{margin:auto;padding:28px;text-align:center;color:#334155;line-height:1.7}body.modal-open{overflow:hidden}
+@media(max-width:640px){.modal-backdrop-custom{padding:0}.file-viewer-dialog{width:100vw;height:100dvh;border-radius:0}.file-viewer-header{align-items:flex-start}.file-viewer-actions{width:100%}}
+</style>
+    <link rel="icon" href="logo.png" type="image/x-icon">
+</head>
+
+<body>
+    <main class="wrap">
+        <section class="hero">
+            <div class="eyebrow">Standalone · tanpa PHP · pemrosesan lokal di browser</div>
+            <h1>SEP Claim File Checker <span style="font-size:14px;vertical-align:middle;background:#ffffff24;padding:5px 9px;border-radius:8px">V4.2.4</span></h1>
+            <p>Rekonsiliasi data VClaim dan TXT e-Klaim berdasarkan No SEP saja, cek nama file klaim lokal, dan urutkan hasil menurut DISCHARGE_DATE e-Klaim.</p>
+            <div style="font-weight:800;white-space:nowrap;margin-top:10px">DragonFlash Hospital Tools</div>
+        </section>
+        <section class="cards">
+            <div class="card">
+                <div class="metric">Total data VClaim</div>
+                <div class="value" id="nV">0</div>
+            </div>
+            <div class="card">
+                <div class="metric">Total data e-Klaim</div>
+                <div class="value" id="nE">0</div>
+            </div>
+            <div class="card">
+                <div class="metric">SEP e-Klaim dengan berkas ditemukan</div>
+                <div class="value" id="nFound">0</div>
+            </div>
+            <div class="card">
+                <div class="metric">SEP e-Klaim tanpa berkas</div>
+                <div class="value" id="nMissing">0</div>
+            </div>
+            <div class="card"><div class="metric">SEP duplikat di VClaim</div><div class="value" id="nDup">0</div></div>
+        </section>
+        <section class="panel">
+            <div class="inputs">
+                <div class="drop"><label>1. Data VClaim (CSV/TXT/XLS/XLSX)<input id="vFile" type="file"
+                            accept=".csv,.txt,.xls,.xlsx"></label>
+                    <div class="note">Harus memiliki kolom NOSEP / NO_SEP. Kolom lain seperti tanggal, jenis rawat,
+                        nomor kartu, nama dan diagnosa akan ditampilkan bila tersedia.</div>
+                </div>
+                <div class="drop"><label>2. Data e-Klaim (CSV/TXT/XLS/XLSX, opsional)<input id="eFile" type="file"
+                            accept=".csv,.txt,.xls,.xlsx"></label>
+                    <div class="note">TXT harus memiliki header NOSEP / NO_SEP. Tanggal pulang dibaca dari DISCHARGE_DATE (alias: DISCHARGE_DATE_TIME, TGL_KELUAR, TANGGAL_KELUAR). Pencocokan hanya memakai No SEP; Excel XLS/XLSX juga didukung dengan pustaka XLSX saat internet tersedia.</div>
+                </div>
+                <div class="drop"><label>3. Folder berkas klaim</label><button id="pickFolder" type="button"
+                        style="margin-top:9px">Pilih folder 'D:\simrs\klaim'</button><input id="folderFallback"
+                        type="file" webkitdirectory multiple style="margin-top:10px">
+                    <div class="note">Pilih folder saat dialog terbuka. Jika tombol folder tidak didukung, gunakan input
+                        folder di bawahnya. Folder hanya dibaca; tidak ada file yang diubah atau diunggah.</div>
+                </div>
+            </div>
+            <div class="status" id="status">Silakan pilih data VClaim dan folder berkas klaim. Aplikasi ini berjalan
+                lokal di browser.</div>
+        </section>
+        <section class="toolbar">
+            <div><label>Cari SEP / nama / nama file<input type="text" id="q" placeholder="Ketik kata kunci..."></label>
+            </div>
+            <div><label>Status berkas<select id="sf">
+                        <option value="all">Semua</option>
+                        <option value="found">Berkas ditemukan</option>
+                        <option value="missing">Berkas tidak ditemukan</option>
+                        <option value="multiple">Lebih dari 1 berkas</option>
+                        <option value="no-eclaim">SEP tidak ada di e-Klaim</option>
+                    </select></div>
+            <div><label>Status e-Klaim<select id="ef">
+                        <option value="all">Semua</option>
+                        <option value="yes">Ada di e-Klaim</option>
+                        <option value="no">Tidak ada di e-Klaim</option>
+                    </select></div>
+            <div><label>Status rekonsiliasi SEP<select id="reconcileFilter">
+                        <option value="all">Semua status</option>
+                        <option value="matched">Ada di VClaim &amp; e-Klaim</option>
+                        <option value="eclaim-only">Ada di e-Klaim, tidak ada di VClaim</option>
+                        <option value="vclaim-only">Ada di VClaim, tidak ada di e-Klaim</option>
+                    </select></label></div>
+            <div><label>Duplikasi SEP<select id="df"><option value="all">Semua</option><option value="duplicate">SEP duplikat</option><option value="unique">SEP unik</option></select></label></div>
+            <div><label>Penunjang / Radiologi<select id="supportFilter"><option value="all">Semua</option><option value="has">Ada penunjang/radiologi</option><option value="none">Tidak ada</option><option value="penunjang">Penunjang saja</option><option value="radiologi">Radiologi saja</option><option value="both">Penunjang dan radiologi</option></select></label></div>
+            <div><label>Kode procedure<select id="procedureFilter"><option value="all">Semua</option><option value="has">Kode procedure ada</option><option value="missing">Kode procedure kosong</option><option value="needs">Ada penunjang/radiologi, kode kosong</option></select></label></div>
+            <div><label>Urut tanggal pulang (e-Klaim)<select id="dateSort"><option value="desc">Terbaru dulu</option><option value="asc">Terlama dulu</option><option value="none">Tanpa urutan tanggal</option></select></label></div>
+            <div><button id="export">Ekspor hasil filter</button> <button id="exportAll" class="secondary">Ekspor semua</button> <button id="clear" class="secondary">Reset</button></div>
+        </section>
+        <section class="panel">
+            <h2 style="margin-top:0">Hasil pencocokan</h2>
+            <div id="resultInfo" class="note">Belum ada data.</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>No SEP</th>
+                            <th>Status VClaim</th>
+                            <th>Tgl SEP</th>
+                            <th>Discharge Date (e-Klaim)</th>
+                            <th>Jenis Rawat</th>
+                            <th>No Kartu</th>
+                            <th>Nama Peserta</th>
+                            <th>Diagnosa</th>
+                            <th class="tariff-head">Tarif RS</th>
+                            <th class="tariff-head">Total Tarif</th>
+                            <th class="tariff-head">Selisih<br>Total - Tarif RS</th>
+                            <th class="tariff-head">PROSEDUR_NON_BEDAH</th><th class="tariff-head">PROSEDUR_BEDAH</th><th class="tariff-head">KONSULTASI</th><th class="tariff-head">TENAGA_AHLI</th><th class="tariff-head">KEPERAWATAN</th><th class="tariff-head">PENUNJANG</th><th class="tariff-head">RADIOLOGI</th><th class="tariff-head">LABORATORIUM</th><th class="tariff-head">PELAYANAN_DARAH</th><th class="tariff-head">REHABILITASI</th><th class="tariff-head">KAMAR_AKOMODASI</th><th class="tariff-head">RAWAT_INTENSIF</th><th class="tariff-head">OBAT</th><th class="tariff-head">ALKES</th><th class="tariff-head">BMHP</th><th class="tariff-head">SEWA_ALAT</th><th class="tariff-head">OBAT_KRONIS</th><th class="tariff-head">OBAT_KEMO</th>
+                            <th>Status e-Klaim</th>
+                            <th>Status Berkas</th>
+                            <th>Nama Berkas yang Cocok / Buka Berkas</th>
+                            <th>Penunjang</th><th>Radiologi</th><th>Procedure (proclist)</th><th>Audit Procedure</th><th>Duplikasi SEP</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody">
+                        <tr>
+                            <td colspan="36" class="empty">Belum ada data.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap"><span id="pageLabel" class="note">Halaman 0 dari 0</span><label style="font-size:12px">Baris/halaman <select id="pageSize" style="width:auto"><option>25</option><option>50</option><option>100</option><option value="all">Semua</option></select></label><button id="prev" class="secondary">Sebelumnya</button><button id="next" class="secondary">Berikutnya</button></div>
+        </section>
+        <div class="footer">Catatan: nama file dicocokkan dengan No SEP dari data e-Klaim (abaikan huruf
+            besar/kecil, spasi, tanda hubung, dan tanda baca). Pemindaian mencakup file dalam folder dan subfolder yang dipilih. Rekonsiliasi VClaim ↔ e-Klaim menggunakan No SEP saja; hasil mencakup SEP yang hanya ada di salah satu file. Pengurutan tanggal pulang memakai kolom DISCHARGE_DATE e-Klaim; tanggal kosong/tidak terbaca diletakkan paling bawah. Pemeriksaan procedure mengambil nilai dari kolom proclist e-Klaim (kolom alias lain hanya sebagai fallback). Komponen tarif yang ditampilkan adalah PROSEDUR_NON_BEDAH, PROSEDUR_BEDAH, KONSULTASI, TENAGA_AHLI, KEPERAWATAN, PENUNJANG, RADIOLOGI, LABORATORIUM, PELAYANAN_DARAH, REHABILITASI, KAMAR_AKOMODASI, RAWAT_INTENSIF, OBAT, ALKES, BMHP, SEWA_ALAT, OBAT_KRONIS, dan OBAT_KEMO. Selisih dihitung sebagai TOTAL_TARIF - TARIF_RS jika kedua nilai tersedia. Tombol Buka mencoba membuka berkas lokal pada tab baru; dukungan tergantung browser dan tipe berkas. Pemeriksaan kode procedure merupakan penanda administratif, bukan validasi medis. Pemrosesan CSV/TXT berlangsung lokal. Pembacaan XLS/XLSX memerlukan koneksi internet untuk memuat pustaka pembaca Excel; isi file tetap diproses di browser dan tidak dikirim ke server aplikasi.</div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        const $ = id => document.getElementById(id);
+        let vclaim = [], eclaim = [], folderFiles = [], currentRows = [], joinedRows = [], page = 1, tariffKeys = [], tariffComponentKeys = ['PROSEDUR_NON_BEDAH', 'PROSEDUR_BEDAH', 'KONSULTASI', 'TENAGA_AHLI', 'KEPERAWATAN', 'PENUNJANG', 'RADIOLOGI', 'LABORATORIUM', 'PELAYANAN_DARAH', 'REHABILITASI', 'KAMAR_AKOMODASI', 'RAWAT_INTENSIF', 'OBAT', 'ALKES', 'BMHP', 'SEWA_ALAT', 'OBAT_KRONIS', 'OBAT_KEMO'], summary = {found:0, dup:0, eFound:0};
+        const norm = v => String(v ?? '').trim().toUpperCase();
+        const compact = v => norm(v).replace(/[^A-Z0-9]/g, '');
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        function parseDelimited(text) {
+            text = String(text || '').replace(/^\uFEFF/, '');
+            const first = (text.split(/\r?\n/).find(x => x.trim()) || '');
+            const delim = (first.match(/\t/g) || []).length > (first.match(/;/g) || []).length && (first.match(/\t/g) || []).length > (first.match(/,/g) || []).length ? '\t' : ((first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : ',');
+            const rows = []; let row = [], cell = '', quoted = false;
+            for (let i = 0; i < text.length; i++) { const c = text[i]; if (c === '"' && quoted && text[i + 1] === '"') { cell += '"'; i++ } else if (c === '"') { quoted = !quoted } else if (c === delim && !quoted) { row.push(cell); cell = '' } else if ((c === '\n' || c === '\r') && !quoted) { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); if (row.some(x => String(x).trim())) rows.push(row); row = []; cell = '' } else cell += c }
+            row.push(cell); if (row.some(x => String(x).trim())) rows.push(row);
+            if (rows.length < 2) throw Error('File kosong atau tidak memiliki baris data.');
+            const headers = rows[0].map(x => norm(x).replace(/[\s-]+/g, '_'));
+            const sepIx = headers.findIndex(x => ['NOSEP', 'NO_SEP', 'SEP', 'NOMOR_SEP', 'NOMORSEP', 'NO.SEP'].includes(x));
+            if (sepIx < 0) throw Error('Kolom No SEP tidak ditemukan. Pastikan ada header NOSEP atau NO_SEP.');
+            return rows.slice(1).map((cells, i) => { const o = { _row: i + 2 }; headers.forEach((h, j) => o[h] = String(cells[j] ?? '').trim()); o.NOSEP = o.NOSEP || o.NO_SEP || o.SEP || o.NOMOR_SEP || o.NOMORSEP || o['NO.SEP'] || ''; return o }).filter(o => compact(o.NOSEP));
+        }
+        function field(o, ...keys) { for (const k of keys) { if (o[k] != null && String(o[k]).trim() !== '') return o[k] } return '' }
+        const SUPPORT_KEYS = ['PENUNJANG','PENUNJANG_MEDIS','PEMERIKSAAN_PENUNJANG','TINDAKAN_PENUNJANG','SUPPORT','SUPPORTING'];
+        const RADIOLOGY_KEYS = ['RADIOLOGI','RADIOLOGY','PEMERIKSAAN_RADIOLOGI','HASIL_RADIOLOGI','TINDAKAN_RADIOLOGI'];
+        const PROCEDURE_KEYS = ['PROCLIST','KODE_PROCEDURE','KODE_PROSEDUR','PROCEDURE_CODE','PROCEDURE','KODE_TINDAKAN','KODE_ICD9','ICD9','ICD9CM','ICD_9_CM','KODE_PROSEDUR_MEDIS','PROCEDURE_CODES'];
+        function meaningful(v) {
+            const x = norm(v);
+            return !!x && !['0','-','--','NULL','N/A','NA','NONE','TIDAK ADA','TIDAK','FALSE','[]','{}'].includes(x);
+        }
+        function firstMeaningful(o, keys) {
+            for (const k of keys) if (o[k] != null && meaningful(o[k])) return String(o[k]).trim();
+            return '';
+        }
+        // Index e-Klaim sekali, bukan memindai seluruh eclaim untuk setiap SEP.
+        let eclaimIndex = new Map();
+        let sepTrie = null;
+        let fileIndex = new Map();
+        function canonicalTariffComponent(row, component) {
+            const target = compact(component);
+            for (const key of Object.keys(row || {})) {
+                if (compact(key) === target) return row[key];
+            }
+            return '';
+        }
+        function buildEclaimIndex() {
+            eclaimIndex = new Map();
+            // Tarif tambahan dinonaktifkan; gunakan hanya kolom tarif utama.
+            tariffKeys = [];
+            for (const r of eclaim) {
+                const key = compact(r.NOSEP);
+                if (!key) continue;
+                let item = eclaimIndex.get(key);
+                if (!item) {
+                    item = { records: 0, rows: [], penunjang: new Set(), radiologi: new Set(), procedures: new Set(), tariffs: new Map(), tariffComponents: new Map() };
+                    eclaimIndex.set(key, item);
+                }
+                item.records++;
+                item.rows.push(r);
+                const p = firstMeaningful(r, SUPPORT_KEYS);
+                const rad = firstMeaningful(r, RADIOLOGY_KEYS);
+                const proc = firstMeaningful(r, PROCEDURE_KEYS);
+                if (p) item.penunjang.add(p);
+                if (rad) item.radiologi.add(rad);
+                if (proc) item.procedures.add(proc);
+                for (const k of ['TARIFF_RS','TARIF_RS','TARIFRUMAHSAKIT','TARIF_RUMAH_SAKIT','TOTAL_TARIF','TOTAL_TARIFF','TOTALTARIF','TOTALTARIFF']) {
+                    const value = r[k];
+                    if (value != null && String(value).trim() !== '') {
+                        if (!item.tariffs.has(k)) item.tariffs.set(k, new Set());
+                        item.tariffs.get(k).add(String(value).trim());
+                    }
+                }
+                for (const component of tariffComponentKeys) {
+                    const value = canonicalTariffComponent(r, component);
+                    if (value != null && String(value).trim() !== '') {
+                        if (!item.tariffComponents.has(component)) item.tariffComponents.set(component, new Set());
+                        item.tariffComponents.get(component).add(String(value).trim());
+                    }
+                }
+            }
+        }
+        function buildSepTrie() {
+            const root = {};
+            const keys = new Set(eclaim.map(r => compact(r.NOSEP)).filter(Boolean));
+            for (const key of keys) {
+                let node = root;
+                for (const ch of key) node = node[ch] || (node[ch] = {});
+                (node.$ || (node.$ = [])).push(key);
+            }
+            sepTrie = root;
+        }
+        // Pindai setiap nama file sekali, lalu cocokkan SEP melalui trie.
+        function buildFileIndex() {
+            fileIndex = new Map();
+            if (!sepTrie) buildSepTrie();
+            for (const f of folderFiles) {
+                const name = compact(f.baseName || String(f.name).split('/').pop());
+                if (!name) continue;
+                for (let i = 0; i < name.length; i++) {
+                    let node = sepTrie;
+                    for (let j = i; j < name.length; j++) {
+                        node = node[name[j]];
+                        if (!node) break;
+                        if (node.$) {
+                            for (const key of node.$) {
+                                if (!fileIndex.has(key)) fileIndex.set(key, []);
+                                fileIndex.get(key).push(f);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        function dateMillis(value) {
+            const s = String(value ?? '').trim(); if (!s) return null;
+            let m = s.match(/^(\\d{4})[-/](\\d{1,2})[-/](\\d{1,2})/);
+            if (m) return Date.UTC(Number(m[1]), Number(m[2])-1, Number(m[3]));
+            m = s.match(/^(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})/);
+            if (m) return Date.UTC(Number(m[3]), Number(m[2])-1, Number(m[1]));
+            const t = Date.parse(s); return Number.isFinite(t) ? t : null;
+        }
+        function eclaimInfoForSep(sep) {
+            const item = eclaimIndex.get(compact(sep));
+            if (!item) return {_eRecords:0,_penunjang:'',_radiologi:'',_procedure:'',_tariffs:{},_tariffComponents:{},_hasPenunjang:false,_hasRadiologi:false,_hasSupport:false,_procedureMissing:false,_dischargeDate:''};
+            const penunjang = [...item.penunjang], radiologi = [...item.radiologi], procedures = [...item.procedures];
+            const hasPenunjang = penunjang.length > 0, hasRadiologi = radiologi.length > 0;
+            const hasSupport = hasPenunjang || hasRadiologi, procedure = procedures.join(' | ');
+            const tariffs = {};
+            for (const k of ['TARIFF_RS','TARIF_RS','TARIFRUMAHSAKIT','TARIF_RUMAH_SAKIT','TOTAL_TARIF','TOTAL_TARIFF','TOTALTARIF','TOTALTARIFF']) tariffs[k] = [...(item.tariffs.get(k) || [])].join(' | ');
+            const tariffComponents = {};
+            for (const c of tariffComponentKeys) tariffComponents[c] = [...(item.tariffComponents.get(c) || [])].join(' | ');
+            const dischargeDates = [...new Set(item.rows.map(r => field(r, 'DISCHARGE_DATE', 'DISCHARGE_DATE_TIME', 'TGL_KELUAR', 'TANGGAL_KELUAR')).filter(Boolean))];
+            const validDates = dischargeDates.filter(d => dateMillis(d) != null).sort((a,b) => dateMillis(a)-dateMillis(b));
+            return {_eRecords:item.records,_penunjang:penunjang.join(' | '),_radiologi:radiologi.join(' | '),_procedure:procedure,_tariffs:tariffs,_tariffComponents:tariffComponents,_hasPenunjang:hasPenunjang,_hasRadiologi:hasRadiologi,_hasSupport:hasSupport,_procedureMissing:hasSupport&&!procedure,_dischargeDate:validDates.at(-1)||dischargeDates[0]||'',_eclaimSample:item.rows[0]||{}};
+        }
+        function findFilesForSep(sep) {
+            return fileIndex.get(compact(sep)) || [];
+        }
+        function sync() {
+            buildEclaimIndex();
+            buildSepTrie();
+            buildFileIndex();
+            const counts = new Map();
+            for (const r of vclaim) {
+                const k = compact(r.NOSEP);
+                counts.set(k, (counts.get(k) || 0) + 1);
+            }
+            const vclaimRows = vclaim.map(r => {
+                const key = compact(r.NOSEP), inEclaim = eclaimIndex.has(key), hits = inEclaim ? findFilesForSep(r.NOSEP) : [], extra = eclaimInfoForSep(r.NOSEP);
+                return { ...r, ...extra, _hits: hits, _eclaim: inEclaim, _vclaim: true, _fileCheckEligible: inEclaim, _duplicate: (counts.get(key) || 0) > 1, _eclaimDuplicate: (eclaimIndex.get(key)?.records || 0) > 1 };
+            });
+            const vclaimKeys = new Set(vclaim.map(r => compact(r.NOSEP)).filter(Boolean));
+            const eclaimOnlyRows = [...eclaimIndex.entries()].filter(([key]) => !vclaimKeys.has(key)).map(([key, item]) => {
+                const sample = item.rows[0] || {NOSEP:key};
+                return {...sample, ...eclaimInfoForSep(key), _hits:findFilesForSep(key), _eclaim:true, _vclaim:false, _fileCheckEligible:true, _duplicate:false, _eclaimDuplicate:item.records>1};
+            });
+            joinedRows = [...vclaimRows, ...eclaimOnlyRows];
+            const eclaimSepKeys = [...eclaimIndex.keys()];
+            const eclaimFileFound = eclaimSepKeys.filter(key => findFilesForSep(key).length > 0).length;
+            summary = {
+                found: eclaimFileFound,
+                missing: eclaimSepKeys.length - eclaimFileFound,
+                eclaimSepTotal: eclaimSepKeys.length,
+                eFound: vclaimRows.reduce((n, r) => n + (r._eclaim ? 1 : 0), 0),
+                dup: new Set(vclaimRows.filter(r => r._duplicate).map(r => compact(r.NOSEP))).size,
+                vclaimOnly: new Set(vclaimRows.filter(r => !r._eclaim).map(r => compact(r.NOSEP))).size,
+                eclaimOnly: eclaimOnlyRows.length
+            };
+            page = 1;
+            render();
+        }
+        function parseMoney(value) {
+            if (value == null || String(value).trim() === '') return null;
+            let s = String(value).trim().replace(/[^\d,.-]/g, '');
+            if (!s || s === '-' || s === '.') return null;
+            if (s.includes(',') && s.includes('.')) {
+                if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+                else s = s.replace(/,/g, '');
+            } else if (s.includes(',')) {
+                s = s.replace(/\./g, '').replace(',', '.');
+            } else if ((s.match(/\./g) || []).length > 1) {
+                s = s.replace(/\./g, '');
+            }
+            const n = Number(s);
+            return Number.isFinite(n) ? n : null;
+        }
+        function formatMoney(value) {
+            const n = parseMoney(value);
+            return n == null ? (value ? String(value) : '—') : n.toLocaleString('id-ID', {maximumFractionDigits:2});
+        }
+        function tariffValue(r, keys) {
+            const all = r._tariffs || {};
+            for (const k of keys) if (all[k] != null && String(all[k]).trim() !== '') return all[k];
+            return field(r, ...keys);
+        }
+
+        let activeViewerUrl = null;
+        function closeFileViewer() {
+            $('fileViewerModal').classList.remove('show');
+            $('fileViewerModal').setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('modal-open');
+            $('fileViewerContent').innerHTML = '<div class="file-viewer-placeholder">Pratinjau ditutup.</div>';
+            $('fileViewerDownload').removeAttribute('href');
+            $('fileViewerOpenExternal').onclick = null;
+            if (activeViewerUrl) { const old = activeViewerUrl; activeViewerUrl = null; setTimeout(() => URL.revokeObjectURL(old), 1000); }
+        }
+        function showFileViewer(file, displayName) {
+            if (activeViewerUrl) URL.revokeObjectURL(activeViewerUrl);
+            activeViewerUrl = URL.createObjectURL(file);
+            const name = String(displayName || file.name || 'Berkas');
+            const ext = (name.split('.').pop() || '').toLowerCase();
+            $('fileViewerName').textContent = name;
+            $('fileViewerDownload').href = activeViewerUrl;
+            $('fileViewerDownload').download = file.name || name;
+            $('fileViewerOpenExternal').onclick = () => window.open(activeViewerUrl, '_blank', 'noopener');
+            const content = $('fileViewerContent');
+            let el = null;
+            if (ext === 'pdf' || ['txt','csv','json','xml','log','html','htm'].includes(ext)) {
+                el = document.createElement('iframe'); el.title = 'Pratinjau ' + name; el.src = activeViewerUrl + (ext === 'pdf' ? '#toolbar=1&navpanes=0' : '');
+            } else if (['png','jpg','jpeg','gif','webp','bmp','svg'].includes(ext)) {
+                el = document.createElement('img'); el.alt = name; el.src = activeViewerUrl;
+            } else if (['mp4','webm','ogg'].includes(ext)) {
+                el = document.createElement('video'); el.controls = true; el.src = activeViewerUrl;
+            } else if (['mp3','wav','m4a'].includes(ext)) {
+                el = document.createElement('audio'); el.controls = true; el.src = activeViewerUrl;
+            }
+            if (el) content.replaceChildren(el);
+            else content.innerHTML = '<div class="file-viewer-placeholder"><strong>Pratinjau langsung tidak tersedia untuk format ini.</strong><br>Gunakan tombol <b>Unduh</b> atau <b>Buka terpisah</b>. Dokumen Office bergantung pada dukungan browser.</div>';
+            $('fileViewerModal').classList.add('show');
+            $('fileViewerModal').setAttribute('aria-hidden', 'false');
+            document.body.classList.add('modal-open');
+            $('fileViewerClose').focus();
+        }
+        async function openClaimFile(index) {
+            const f = folderFiles[index];
+            if (!f || (!f.openRef && !f.fileObject)) {
+                $('status').textContent = 'Pilih folder menggunakan tombol "Pilih folder" di Chrome/Edge agar aplikasi dapat membaca berkas untuk pratinjau.';
+                return;
+            }
+            try { showFileViewer(f.fileObject || await f.openRef.getFile(), f.name); }
+            catch (err) { $('status').textContent = 'Berkas gagal dibuka: ' + err.message; }
+        }
+        window.openClaimFile = openClaimFile;
+        // Modal markup berada setelah blok script, jadi pasang listener setelah DOM selesai diparsing.
+        document.addEventListener('DOMContentLoaded', () => {
+            const closeButton = $('fileViewerClose');
+            const modal = $('fileViewerModal');
+
+            if (closeButton) closeButton.addEventListener('click', closeFileViewer);
+            if (modal) {
+                modal.addEventListener('click', event => {
+                    if (event.target === modal) closeFileViewer();
+                });
+            }
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && modal && modal.classList.contains('show')) closeFileViewer();
+            });
+        });
+
+        function render() {
+            const q = compact($('q').value), sf = $('sf').value, ef = $('ef').value, df = $('df').value;
+            const supportFilter = $('supportFilter').value, procedureFilter = $('procedureFilter').value, reconcileFilter = $('reconcileFilter').value;
+            const rows = joinedRows.filter(r => {
+                const hits = r._hits || [], dup = !!r._duplicate;
+                const hay = [r.NOSEP, r._dischargeDate, field(r, 'NAMAPESERTA', 'NAMA_PESERTA', 'NAMA'), r._penunjang, r._radiologi, r._procedure, ...hits.map(f => f.name)].map(compact).join('|');
+                const supportOk = supportFilter === 'all' || (supportFilter === 'has' && r._hasSupport) || (supportFilter === 'none' && !r._hasSupport) || (supportFilter === 'penunjang' && r._hasPenunjang && !r._hasRadiologi) || (supportFilter === 'radiologi' && r._hasRadiologi && !r._hasPenunjang) || (supportFilter === 'both' && r._hasPenunjang && r._hasRadiologi);
+                const procedureOk = procedureFilter === 'all' || (procedureFilter === 'has' && !!r._procedure) || (procedureFilter === 'missing' && !r._procedure) || (procedureFilter === 'needs' && r._hasSupport && !r._procedure);
+                const reconciliationOk = reconcileFilter === 'all' || (reconcileFilter === 'matched' && r._vclaim && r._eclaim) || (reconcileFilter === 'eclaim-only' && !r._vclaim && r._eclaim) || (reconcileFilter === 'vclaim-only' && r._vclaim && !r._eclaim);
+                return reconciliationOk && (sf === 'all' || (sf === 'found' && r._fileCheckEligible && hits.length > 0) || (sf === 'missing' && r._fileCheckEligible && hits.length === 0) || (sf === 'multiple' && r._fileCheckEligible && hits.length > 1) || (sf === 'no-eclaim' && !r._fileCheckEligible)) && (ef === 'all' || (ef === 'yes' && r._eclaim) || (ef === 'no' && !r._eclaim)) && (df === 'all' || (df === 'duplicate' && dup) || (df === 'unique' && !dup)) && supportOk && procedureOk;
+            });
+            const dateSort = $('dateSort').value;
+            if (dateSort !== 'none') rows.sort((a,b) => {
+                const da = dateMillis(a._dischargeDate), db = dateMillis(b._dischargeDate);
+                if (da == null) return db == null ? 0 : 1;
+                if (db == null) return -1;
+                return dateSort === 'asc' ? da - db : db - da;
+            });
+            currentRows = rows;
+            const size = $('pageSize').value === 'all' ? Math.max(rows.length, 1) : Number($('pageSize').value);
+            const pages = Math.max(1, Math.ceil(rows.length / size)); if (page > pages) page = pages;
+            const offset = (page - 1) * size, shown = rows.slice(offset, offset + size);
+            const rsKeys = ['TARIFF_RS','TARIF_RS','TARIFRUMAHSAKIT','TARIF_RUMAH_SAKIT'];
+            const totalKeys = ['TOTAL_TARIF','TOTAL_TARIFF','TOTALTARIF','TOTALTARIFF'];
+            $('tbody').innerHTML = shown.length ? shown.map((r, i) => {
+                const hits = r._hits || [];
+                const rsRaw = tariffValue(r, rsKeys);
+                const totalRaw = tariffValue(r, totalKeys);
+                const rsNum = parseMoney(rsRaw), totalNum = parseMoney(totalRaw);
+                const difference = rsNum != null && totalNum != null ? formatMoney(totalNum - rsNum) : '—';
+                const tariffCells = tariffComponentKeys.map(k => `<td class="money">${esc(formatMoney((r._tariffComponents || {})[k]))}</td>`).join('');
+                const fileButtons = hits.length ? hits.map(f => {
+                    const idx = folderFiles.indexOf(f);
+                    return `<div><button type="button" class="open-file" onclick="openClaimFile(${idx})">▣ Lihat</button> ${esc(f.name)}</div>`;
+                }).join('') : '—';
+                const fileStatusText = !r._fileCheckEligible ? 'TIDAK ADA SEP E-KLAIM' : (hits.length > 1 ? `MULTIPLE (${hits.length})` : (hits.length ? 'DITEMUKAN' : 'TIDAK DITEMUKAN'));
+                const fileStatusClass = hits.length ? 'ok' : 'warn';
+                return `<tr>
+                    <td>${offset + i + 1}</td>
+                    <td>${esc(field(r, 'NOSEP', 'NO_SEP', 'SEP'))}</td>
+                    <td><span class="pill ${r._vclaim ? 'ok' : 'warn'}">${r._vclaim ? 'ADA' : 'TIDAK ADA'}</span></td>
+                    <td>${esc(field(r, 'TGLSEP', 'TGL_SEP', 'TANGGAL_SEP'))}</td>
+                    <td>${esc(r._dischargeDate || '—')}</td>
+                    <td>${esc(field(r, 'RIRJ', 'JENIS_RAWAT'))}</td>
+                    <td>${esc(field(r, 'NOKARTU', 'NO_KARTU', 'NOKA'))}</td>
+                    <td>${esc(field(r, 'NAMAPESERTA', 'NAMA_PESERTA', 'NAMA'))}</td>
+                    <td>${esc(field(r, 'DIAGNOSA', 'DIAGNOSIS'))}</td>
+                    <td class="money">${esc(formatMoney(rsRaw))}</td>
+                    <td class="money">${esc(formatMoney(totalRaw))}</td>
+                    <td class="money">${esc(difference)}</td>
+                    ${tariffCells}
+                    <td><span class="pill ${r._eclaim ? 'ok' : 'warn'}">${r._eclaim ? 'ADA (' + r._eRecords + ' baris)' : 'TIDAK ADA'}</span></td>
+                    <td><span class="pill ${fileStatusClass}">${fileStatusText}</span></td>
+                    <td>${fileButtons}</td>
+                    <td>${esc(r._penunjang || '—')}</td>
+                    <td>${esc(r._radiologi || '—')}</td>
+                    <td>${esc(r._procedure || '—')}</td>
+                    <td><span class="pill ${r._procedureMissing ? 'warn' : (r._hasSupport && r._procedure ? 'ok' : 'warn')}">${r._procedureMissing ? 'CEK: KODE KOSONG' : (r._hasSupport && r._procedure ? 'KODE TERISI' : (r._hasSupport ? 'PERLU CEK' : 'TIDAK DIPERLUKAN'))}</span></td>
+                    <td><span class="pill ${r._duplicate ? 'warn' : 'ok'}">${r._duplicate ? 'DUPLIKAT' : 'UNIK'}</span></td>
+                </tr>`;
+            }).join('') : '<tr><td colspan="38" class="empty">Tidak ada data sesuai filter.</td></tr>';
+            $('nV').textContent = vclaim.length.toLocaleString('id-ID'); $('nE').textContent = eclaim.length.toLocaleString('id-ID'); $('nFound').textContent = summary.found.toLocaleString('id-ID'); $('nMissing').textContent = (summary.missing || 0).toLocaleString('id-ID'); $('nDup').textContent = summary.dup.toLocaleString('id-ID');
+            $('resultInfo').textContent = `Menampilkan ${shown.length.toLocaleString('id-ID')} dari ${rows.length.toLocaleString('id-ID')} baris. Cek berkas mengacu pada ${summary.eclaimSepTotal || 0} SEP unik e-Klaim: ${summary.found || 0} ditemukan, ${summary.missing || 0} tidak ditemukan. Rekonsiliasi VClaim ↔ e-Klaim: ${summary.vclaimOnly || 0} SEP hanya di VClaim, ${summary.eclaimOnly || 0} hanya di e-Klaim.`;
+            $('pageLabel').textContent = `Halaman ${rows.length ? page : 0} dari ${rows.length ? pages : 0}`;
+            $('prev').disabled = page <= 1; $('next').disabled = page >= pages || !rows.length;
+        }
+        function normalizeHeader(h) {
+            return norm(h).replace(/[\s.-]+/g, '_');
+        }
+        function normalizeObjectRows(rows) {
+            if (!rows.length) throw Error('File kosong atau tidak memiliki baris data.');
+            const out = rows.map((row, i) => {
+                const o = {_row:i+2};
+                for (const [k,v] of Object.entries(row)) o[normalizeHeader(k)] = v == null ? '' : String(v).trim();
+                o.NOSEP = String(o.NOSEP || o.NO_SEP || o.SEP || o.NOMOR_SEP || o.NOMORSEP || o.NO_SEP_RS || '').trim();
+                return o;
+            }).filter(o => compact(o.NOSEP));
+            if (!out.length) throw Error('Tidak ada baris dengan nomor SEP. Periksa nama kolom/header file.');
+            return out;
+        }
+        async function readDataFile(file) {
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            if (ext === 'xls' || ext === 'xlsx') {
+                if (!window.XLSX) throw Error('Pustaka pembaca Excel belum termuat. Sambungkan internet lalu buka ulang aplikasi, atau simpan file sebagai CSV/TXT.');
+                const buffer = await file.arrayBuffer();
+                const workbook = XLSX.read(buffer, {type:'array', cellDates:false});
+                const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                if (!sheet) throw Error('Sheet Excel tidak ditemukan.');
+                const rows = XLSX.utils.sheet_to_json(sheet, {defval:'', raw:false});
+                return normalizeObjectRows(rows);
+            }
+            return parseDelimited(await file.text());
+        }
+        $('vFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { $('status').textContent = `Membaca ${f.name} (${(f.size/1048576).toFixed(1)} MB)...`; await new Promise(requestAnimationFrame); vclaim = await readDataFile(f); $('status').textContent = 'Membangun indeks pencocokan...'; await new Promise(requestAnimationFrame); sync(); $('status').textContent = `VClaim terbaca: ${vclaim.length.toLocaleString('id-ID')} baris.` } catch (err) { $('status').textContent = err.message } });
+        $('eFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { $('status').textContent = `Membaca ${f.name} (${(f.size/1048576).toFixed(1)} MB)...`; await new Promise(requestAnimationFrame); eclaim = await readDataFile(f); $('status').textContent = 'Membangun indeks pencocokan...'; await new Promise(requestAnimationFrame); sync(); $('status').textContent = `e-Klaim terbaca: ${eclaim.length.toLocaleString('id-ID')} baris.` } catch (err) { $('status').textContent = err.message } });
+        async function scanDirectory(dir, prefix = '') {
+            const list = []; for await (const entry of dir.values()) { const path = prefix ? `${prefix}/${entry.name}` : entry.name; if (entry.kind === 'file') { const f = await entry.getFile(); list.push({ name: path, baseName: entry.name, size: f.size, type: f.type, lastModified: f.lastModified, openRef: entry }); } else if (entry.kind === 'directory') { list.push(...await scanDirectory(entry, path)); } }
+            if (!prefix) folderFiles = list; return list;
+        }
+        $('pickFolder').addEventListener('click', async () => {
+            if (!window.showDirectoryPicker) { $('status').textContent = 'Pemilih folder langsung tidak didukung browser ini. Gunakan input folder di bawah tombol, atau buka dengan Chrome/Edge versi terbaru.'; return }
+            try { const dir = await window.showDirectoryPicker({ mode: 'read' }); const list = await scanDirectory(dir); sync(); $('status').textContent = `Folder berhasil dipindai: ${list.length.toLocaleString('id-ID')} file ditemukan termasuk subfolder.` } catch (err) { if (err.name !== 'AbortError') $('status').textContent = 'Folder tidak dapat dibaca: ' + err.message }
+        });
+        $('folderFallback').addEventListener('change', e => {
+            folderFiles = Array.from(e.target.files || []).map(f => ({ name: f.webkitRelativePath || f.name, baseName: f.name, size: f.size, type: f.type, lastModified: f.lastModified, fileObject: f }));
+            sync(); $('status').textContent = `Folder dipilih melalui input browser: ${folderFiles.length.toLocaleString('id-ID')} file ditemukan.`;
+        });
+        ['q', 'sf', 'ef', 'reconcileFilter', 'df', 'supportFilter', 'procedureFilter', 'pageSize', 'dateSort'].forEach(id => $(id).addEventListener('input', () => { page = 1; render(); }));
+        $('prev').addEventListener('click', () => { page--; render(); }); $('next').addEventListener('click', () => { page++; render(); });
+        $('clear').addEventListener('click', () => { vclaim = []; eclaim = []; folderFiles = []; currentRows = []; joinedRows = []; eclaimIndex = new Map(); fileIndex = new Map(); sepTrie = null; summary = {found:0, dup:0, eFound:0};['vFile', 'eFile', 'folderFallback'].forEach(id => $(id).value = ''); $('df').value = 'all'; $('reconcileFilter').value = 'all'; $('supportFilter').value = 'all'; $('procedureFilter').value = 'all'; $('pageSize').value = '25'; $('dateSort').value = 'desc'; page = 1; $('status').textContent = 'Data sementara dibersihkan.'; render() });
+        function exportRows(sourceRows, filename) {
+            const headers = ['NOSEP', 'STATUS_VCLAIM', 'DISCHARGE_DATE_EKLAIM', 'TGLSEP', 'JENIS_RAWAT', 'NO_KARTU', 'NAMA_PESERTA', 'DIAGNOSA', 'TARIF_RS', 'TOTAL_TARIF', 'SELISIH_TOTAL_TARIF_MINUS_TARIF_RS', ...tariffComponentKeys, 'STATUS_EKLAIM', 'STATUS_BERKAS', 'JUMLAH_BERKAS', 'NAMA_BERKAS', 'DUPLIKASI_SEP', 'PENUNJANG', 'RADIOLOGI', 'PROCLIST', 'STATUS_AUDIT_PROCEDURE'];
+            const lines = [headers, ...sourceRows.map(r => {
+                const rs = tariffValue(r, ['TARIFF_RS','TARIF_RS','TARIFRUMAHSAKIT','TARIF_RUMAH_SAKIT']);
+                const total = tariffValue(r, ['TOTAL_TARIF','TOTAL_TARIFF','TOTALTARIF','TOTALTARIFF']);
+                const a = parseMoney(rs), b = parseMoney(total);
+                return [field(r, 'NOSEP', 'NO_SEP', 'SEP'), r._vclaim ? 'ADA' : 'TIDAK ADA', r._dischargeDate || '', field(r, 'TGLSEP', 'TGL_SEP', 'TANGGAL_SEP'), field(r, 'RIRJ', 'JENIS_RAWAT'), field(r, 'NOKARTU', 'NO_KARTU', 'NOKA'), field(r, 'NAMAPESERTA', 'NAMA_PESERTA', 'NAMA'), field(r, 'DIAGNOSA', 'DIAGNOSIS'), rs, total, a != null && b != null ? b-a : '', ...tariffComponentKeys.map(k => (r._tariffComponents || {})[k] || ''), r._eclaim ? 'ADA' : 'TIDAK ADA', r._fileCheckEligible ? (r._hits?.length ? 'DITEMUKAN' : 'TIDAK DITEMUKAN') : 'TIDAK ADA SEP E-KLAIM', r._hits?.length || 0, (r._hits || []).map(f => f.name).join(' | '), r._duplicate ? 'DUPLIKAT' : 'UNIK', r._penunjang || '', r._radiologi || '', r._procedure || '', r._procedureMissing ? 'CEK: KODE KOSONG' : (r._hasSupport && r._procedure ? 'KODE TERISI' : (r._hasSupport ? 'PERLU CEK' : 'TIDAK DIPERLUKAN'))];
+            })];
+            const csv = lines.map(row => row.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+            const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        $('export').addEventListener('click', () => exportRows(currentRows, 'hasil-sep-claim-filter.csv'));
+        $('exportAll').addEventListener('click', () => exportRows(joinedRows, 'hasil-sep-claim-semua.csv'));
+        render();
+    </script>
+
+<div class="modal-backdrop-custom" id="fileViewerModal" aria-hidden="true">
+ <section class="file-viewer-dialog" role="dialog" aria-modal="true" aria-labelledby="fileViewerTitle">
+  <header class="file-viewer-header">
+   <div class="file-viewer-heading"><strong id="fileViewerTitle">Pratinjau Berkas</strong><small id="fileViewerName"></small></div>
+   <div class="file-viewer-actions">
+    <a id="fileViewerDownload" class="btn secondary" href="#" download>Unduh</a>
+    <button type="button" class="btn secondary" id="fileViewerOpenExternal">Buka terpisah</button>
+    <button type="button" class="btn" id="fileViewerClose">Tutup ✕</button>
+   </div>
+  </header>
+  <div class="file-viewer-content" id="fileViewerContent"><div class="file-viewer-placeholder">Pilih berkas untuk melihat pratinjau.</div></div>
+ </section>
+</div>
+
+</body>
+
+</html>

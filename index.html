@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Unit Casemix</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome & Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="icon" href="logo.png" type="image/x-icon">
+</head>
+<body class="bg-slate-100 font-sans antialiased text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header Navigation -->
+    <header class="bg-indigo-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-700 p-2 rounded-lg">
+                    <i class="fa-solid fa-hospital-user text-xl text-indigo-200"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">Casemix Center</h1>
+                    <p class="text-xs text-indigo-300">Portal Aplikasi & Analisis Klaim</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4 text-sm">
+                <span class="bg-indigo-800 px-3 py-1 rounded-full text-xs font-medium text-indigo-200 border border-indigo-700">
+                    <i class="fa-regular fa-clock mr-1"></i> Quick Access
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Welcome Banner -->
+        <div class="bg-gradient-to-r from-indigo-800 to-blue-600 rounded-2xl p-6 text-white shadow-md mb-8">
+            <div class="md:flex justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <h2 class="text-2xl font-bold mb-1">Selamat Datang di Portal Casemix</h2>
+                    <p class="text-indigo-100 text-sm">Akses cepat ke seluruh alat verifikasi, validasi berkas, dan modul analitik klaim BPJS.</p>
+                </div>
+                <div class="flex space-x-2">
+                    <button class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg text-sm font-medium transition backdrop-blur-sm border border-white/20">
+                        <i class="fa-solid fa-arrows-rotate mr-1"></i> Refresh Status
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Section Title -->
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-slate-700 flex items-center gap-2">
+                <i class="fa-solid fa-grid-2 text-indigo-600"></i> Modul Utama Casemix
+            </h3>
+            <span class="text-xs text-slate-500">6 Modul Aktif</span>
+        </div>
+
+        <!-- Application Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Card 1: SEP Checker -->
+            <a href="sep_checker.html" class="group bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200 overflow-hidden flex flex-col">
+                <div class="p-6 flex-1">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-xl group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                            <i class="bi bi-card-checklist"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full group-hover:bg-blue-100">Validasi</span>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-800 mb-1 group-hover:text-blue-600 transition-colors">SEP Checker</h4>
+                    <p class="text-slate-500 text-sm">Pengecekan keabsahan, status keaktifan, serta kesesuaian data Surat Elegibilitas Peserta (SEP).</p>
+                </div>
+                <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 text-xs font-semibold text-blue-600 flex items-center justify-between">
+                    <span>Buka Modul</span>
+                    <i class="fa-solid fa-arrow-right transform group-hover:translate-x-1 transition-transform"></i>
+                </div>
+            </a>
+
+            <!-- Card 2: Analisa Pre Klaim -->
+            <a href="analisa_pre_klaim.html" class="group bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200 overflow-hidden flex flex-col">
+                <div class="p-6 flex-1">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                            <i class="bi bi-search-heart"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full group-hover:bg-emerald-100">Audit Internal</span>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-800 mb-1 group-hover:text-emerald-600 transition-colors">Analisa Pre Klaim</h4>
+                    <p class="text-slate-500 text-sm">Pemeriksaan kelengkapan berkas, koding, dan potensi dispute sebelum pengajuan E-Klaim.</p>
+                </div>
+                <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 text-xs font-semibold text-emerald-600 flex items-center justify-between">
+                    <span>Buka Modul</span>
+                    <i class="fa-solid fa-arrow-right transform group-hover:translate-x-1 transition-transform"></i>
+                </div>
+            </a>
+
+            <!-- Card 3: Analisa Pasca Klaim -->
+            <a href="analisa_pasca_klaim.html" class="group bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200 overflow-hidden flex flex-col">
+                <div class="p-6 flex-1">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center text-xl group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full group-hover:bg-indigo-100">Evaluasi</span>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-800 mb-1 group-hover:text-indigo-600 transition-colors">Analisa Pasca Klaim</h4>
+                    <p class="text-slate-500 text-sm">Evaluasi hasil klaim yang sudah terbayar, analisis selisih (under/overpaid), dan perbaikan koding.</p>
+                </div>
+                <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 text-xs font-semibold text-indigo-600 flex items-center justify-between">
+                    <span>Buka Modul</span>
+                    <i class="fa-solid fa-arrow-right transform group-hover:translate-x-1 transition-transform"></i>
+                </div>
+            </a>
+
+            <!-- Card 4: Collecting Berkas Failed -->
+            <a href="collect_sep.html" class="group bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200 overflow-hidden flex flex-col">
+                <div class="p-6 flex-1">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center text-xl group-hover:bg-rose-600 group-hover:text-white transition-colors">
+                            <i class="bi bi-file-earmark-x"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full group-hover:bg-rose-100">Recovery</span>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-800 mb-1 group-hover:text-rose-600 transition-colors">Collecting Berkas Failed</h4>
+                    <p class="text-slate-500 text-sm">Pengumpulan dan pemantauan dokumen klaim yang gagal diunggah atau butuh perbaikan berkas.</p>
+                </div>
+                <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 text-xs font-semibold text-rose-600 flex items-center justify-between">
+                    <span>Buka Modul</span>
+                    <i class="fa-solid fa-arrow-right transform group-hover:translate-x-1 transition-transform"></i>
+                </div>
+            </a>
+
+            <!-- Card 5: Sanitize PDF -->
+            <a href="sanitize.html" class="group bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200 overflow-hidden flex flex-col">
+                <div class="p-6 flex-1">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                            <i class="bi bi-file-earmark-pdf"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full group-hover:bg-amber-100">Tools</span>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-800 mb-1 group-hover:text-amber-600 transition-colors">Sanitize PDF</h4>
+                    <p class="text-slate-500 text-sm">Pembersihan, penggabungan, dan kompresi file PDF gabungan medis sebelum dikirim ke sistem klaim.</p>
+                </div>
+                <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 text-xs font-semibold text-amber-600 flex items-center justify-between">
+                    <span>Buka Modul</span>
+                    <i class="fa-solid fa-arrow-right transform group-hover:translate-x-1 transition-transform"></i>
+                </div>
+            </a>
+
+            <!-- Card 6: AI Pending -->
+            <a href="ai_pending_klaim.html" class="group bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200 overflow-hidden flex flex-col">
+                <div class="p-6 flex-1">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-xl group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                            <i class="bi bi-robot"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-purple-600 bg-purple-50 px-2.5 py-1 rounded-full group-hover:bg-purple-100">Intelligence</span>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-800 mb-1 group-hover:text-purple-600 transition-colors">AI Pending</h4>
+                    <p class="text-slate-500 text-sm">Deteksi otomatis berbasis AI untuk rekomendasi perbaikan berkas klaim berstatus pending/dispute.</p>
+                </div>
+                <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 text-xs font-semibold text-purple-600 flex items-center justify-between">
+                    <span>Buka Modul</span>
+                    <i class="fa-solid fa-arrow-right transform group-hover:translate-x-1 transition-transform"></i>
+                </div>
+            </a>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
+            Casemix System Hub &copy; 2026. Internal Hospital Application.
+        </div>
+    </footer>
+
+</body>
+</html>
